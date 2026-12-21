@@ -4,7 +4,7 @@ div.reports
     h1 {{ $t('nav.reports') }}
     div.reports__filters
       segmented-control(v-model="range" :options="ranges" :label="$t('reports.period')")
-      div.reports__pager
+      div.reports__pager(v-if="range !== 'all'")
         button(type="button" :aria-label="$t('reports.previous')" @click="move(-1)") #[icon(name="chevron-left" scale="0.8")]
         span {{ title }}
         button(type="button" :aria-label="$t('reports.next')" :disabled="isCurrent" @click="move(1)") #[icon(name="chevron-right" scale="0.8")]
@@ -28,12 +28,15 @@ div.reports
       p.aw-total.aw-total--quiet
         strong(data-testid="active-total") {{ short(activeSeconds) }}
         span {{ filter ? $t('reports.activeOnThis') : $t('today.atComputer') }}
+      p.aw-total.aw-total--quiet(v-if="range === 'all'")
+        strong(data-testid="days-worked") {{ daysWorked }}
+        span {{ $t('reports.daysWorked') }}
       p.aw-total.aw-total--quiet(v-if="range === 'week' && goal")
         strong(data-testid="days-met") {{ daysMet }}
         span {{ $t('reports.daysMet') }}
 
     week-bars.reports__chart(v-if="range === 'week'" :days="week" :goal="goal")
-    day-ribbon.reports__chart(v-else-if="timers.length || active.length" :timers="timers" :active="active" :colors="colors" :now="lastMoment" :live="isCurrent" :summary="title")
+    day-ribbon.reports__chart(v-else-if="range === 'day' && (timers.length || active.length)" :timers="timers" :active="active" :colors="colors" :now="lastMoment" :live="isCurrent" :summary="title")
 
     div.aw-columns
       section
@@ -62,7 +65,7 @@ import { useServerStore } from '~/stores/server';
 import { useSettingsStore } from '~/stores/settings';
 import { useTicketsStore } from '~/stores/tickets';
 import { getClient } from '~/util/awclient';
-import { dayPeriods, isWorkDay } from '~/util/goal';
+import { dayPeriods, isWorkDay, weekPeriods } from '~/util/goal';
 import { getTimerEvents } from '~/util/stopwatch';
 import { entryName } from '~/util/tickets';
 import { compact_duration, get_today_with_offset } from '~/util/time';
@@ -74,7 +77,15 @@ import {
   timerSpans,
   timerTotals,
 } from '~/util/today';
+import { queryState } from '~/util/reportLink';
 import { getUsage } from '~/util/workday';
+
+// Same bounds as the stopwatch's all-time query: older Rust servers reject wider timestamps.
+// Fixed, not "until now": the period is watched, and a moving end would reload endlessly.
+const ALL_TIME = {
+  start: Date.parse('1677-09-22T00:00:00Z'),
+  end: Date.parse('2262-04-11T00:00:00Z'),
+};
 
 export default {
   name: 'Reports',
@@ -89,10 +100,10 @@ export default {
   data() {
     return {
       store: useTicketsStore(),
-      range: 'week',
+      // Links from Tickets and Today name the ticket or project and the period.
+      ...queryState(this.$route?.query || {}),
       // Any day inside the period shown, as YYYY-MM-DD
       date: get_today_with_offset(),
-      filter: '',
       groupBy: 'ticket',
       loaded: false,
       loading: false,
@@ -108,6 +119,8 @@ export default {
       return [
         { value: 'day', text: this.$t('reports.day') },
         { value: 'week', text: this.$t('reports.week') },
+        // Everything only makes sense for one piece of work, not for all of it.
+        ...(this.filter ? [{ value: 'all', text: this.$t('reports.all') }] : []),
       ];
     },
     groupings() {
@@ -119,19 +132,22 @@ export default {
     days() {
       const { startOfDay, startOfWeek } = useSettingsStore();
       if (this.range === 'day') return dayPeriods(this.date, 1, startOfDay);
-      const first = { Saturday: 6, Sunday: 0, Monday: 1 }[startOfWeek] ?? 1;
-      const day = moment(this.date);
-      const last = day.add(6 - ((day.day() - first + 7) % 7), 'days');
-      return dayPeriods(last.format('YYYY-MM-DD'), 7, startOfDay);
+      return weekPeriods(this.date, startOfDay, startOfWeek);
     },
     period() {
+      if (this.range === 'all') return ALL_TIME;
       return { start: this.days[0].start, end: this.days[this.days.length - 1].end };
+    },
+    query() {
+      const [kind, id] = this.filter ? this.filter.split(/:(.*)/) : [];
+      return { ...(kind ? { [kind]: id } : {}), range: this.range };
     },
     isCurrent(): boolean {
       return this.now < this.period.end;
     },
     title(): string {
       const start = moment(this.period.start);
+      if (this.range === 'all') return this.$t('reports.all');
       if (this.range === 'day') return start.format('ddd, ll');
       return `${start.format('D MMM')} – ${moment(this.days[6].start).format('D MMM YYYY')}`;
     },
@@ -174,6 +190,11 @@ export default {
         active: this.filter ? null : coveredSeconds(eventSpans(this.usage.active, day)),
       }));
     },
+    daysWorked(): number {
+      // A day is counted where its timers start; one past midnight counts once.
+      const offset = moment.duration(useSettingsStore().startOfDay).asMilliseconds();
+      return new Set(this.timers.map(s => moment(s.start - offset).format('YYYY-MM-DD'))).size;
+    },
     daysMet(): string {
       const { workDays } = useSettingsStore();
       const met = this.week.filter(d => d.tracked >= this.goal).length;
@@ -196,7 +217,14 @@ export default {
   },
   watch: {
     period: 'load',
-    filter: 'load',
+    filter(value: string) {
+      if (!value && this.range === 'all') this.range = 'week';
+      this.load();
+    },
+    query: 'showInUrl',
+    '$route.query'(query) {
+      Object.assign(this, queryState(query));
+    },
   },
   mounted() {
     this.$root.$on('aw-timers-changed', this.load);
@@ -207,6 +235,11 @@ export default {
   },
   methods: {
     short: compact_duration,
+    showInUrl(query) {
+      if (!this.$router || JSON.stringify(query) === JSON.stringify(this.$route.query)) return;
+      // replace, not push: changing a filter should not add a step to Back.
+      this.$router.replace({ query }).catch(() => undefined);
+    },
     nameOf(event): string {
       return entryName(event, this.store.tickets);
     },

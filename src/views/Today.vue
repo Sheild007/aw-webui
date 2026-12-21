@@ -56,7 +56,7 @@ import { useBucketsStore } from '~/stores/buckets';
 import { useServerStore } from '~/stores/server';
 import { useSettingsStore } from '~/stores/settings';
 import { useTicketsStore } from '~/stores/tickets';
-import { entryName } from '~/util/tickets';
+import { entryName, findByTitle } from '~/util/tickets';
 import DayRibbon from '~/components/DayRibbon.vue';
 import EntryList from '~/components/EntryList.vue';
 import IdleReview from '~/components/IdleReview.vue';
@@ -127,10 +127,16 @@ export default {
       return coveredSeconds(eventSpans(this.activeEvents, this.period));
     },
     totals() {
-      return timerTotals(this.timers).map(t => ({
-        ...t,
-        name: t.label || this.$t('ui.stopwatchEntry.noLabel'),
-      }));
+      const { tickets } = useTicketsStore();
+      return timerTotals(this.timers).map(t => {
+        // Rows are named after tickets, so the title leads back to the ticket.
+        const ticket = t.label && findByTitle(tickets, t.label);
+        return {
+          ...t,
+          name: t.label || this.$t('ui.stopwatchEntry.noLabel'),
+          to: ticket ? { path: '/reports', query: { ticket: ticket.id, range: 'day' } } : null,
+        };
+      });
     },
     colors() {
       return Object.fromEntries(this.totals.map(t => [t.label, t.color]));

@@ -54,6 +54,9 @@ export default {
     },
   },
   tickets: {
+    stats: 'Where the time went',
+    thisWeek: 'this week',
+    thisMonth: 'this month',
     title: 'Title',
     titlePlaceholder: 'New ticket, for example: Fix login redirect',
     project: 'Project',
@@ -99,6 +102,8 @@ export default {
     period: 'Period',
     day: 'Day',
     week: 'Week',
+    all: 'All time',
+    daysWorked: 'days worked',
     previous: 'Previous',
     next: 'Next',
     filter: 'Show time for',
@@ -887,6 +892,8 @@ export default {
       title: 'Timer',
       placeholder: 'What are you working on?',
       stop: 'Stop timer',
+      switch: 'Switch to another task',
+      switchTo: 'Switch to…',
       failed: 'The timer could not be saved. Check that ActivityWatch is running, then try again.',
     },
     stopwatchEntry: {

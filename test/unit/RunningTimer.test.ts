@@ -1,6 +1,7 @@
 import { shallowMount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import RunningTimer from '~/components/RunningTimer.vue';
+import { useSettingsStore } from '~/stores/settings';
 import { getClient } from '~/util/awclient';
 import { formatElapsed } from '~/util/stopwatch';
 import { createFakeServer } from './fakeServer';
@@ -75,12 +76,56 @@ describe('RunningTimer', () => {
     const started = new Date(Date.now() - 90 * 1000).toISOString();
     const server = serve({ events: [running(started, 'Report')] });
     await mountTimer();
-    await wrapper.find('button').trigger('click');
+    await wrapper.find('.running-timer__button:not(.running-timer__switch)').trigger('click');
     await flushPromises();
     const [saved] = server.store.events;
     expect(saved.data).toEqual({ running: false, label: 'Report', tags: ['work'] });
     expect(saved.duration).toBeGreaterThanOrEqual(90);
     expect(saved.duration).toBeLessThan(95);
+  });
+
+  test('switching ends one entry and starts the next at the same moment', async () => {
+    const report = {
+      id: 'r',
+      title: 'Report',
+      project: '',
+      notes: '',
+      status: 'doing',
+      created: '',
+    };
+    const review = { ...report, id: 'v', title: 'Review' };
+    const started = new Date(Date.now() - 600 * 1000).toISOString();
+    const server = serve({
+      settings: { tickets: [report, review] },
+      events: [
+        { ...running(started, 'Report'), data: { running: true, label: 'Report', ticket: 'r' } },
+      ],
+    });
+    // The app loads settings, and with them the tickets, when it starts.
+    await useSettingsStore().load();
+    await mountTimer();
+    await wrapper.find('.running-timer__switch').trigger('click');
+    // The running ticket is not offered: switching to it would only split its entry.
+    expect(wrapper.findAll('option').wrappers.map(o => o.element.value)).toEqual(['Review']);
+    await start('Review');
+
+    const [old, next] = server.store.events;
+    expect(old.data).toMatchObject({ ticket: 'r', running: false });
+    expect(next.data).toMatchObject({ ticket: 'v', running: true });
+    const oldEnd = new Date(old.timestamp).getTime() + old.duration * 1000;
+    expect(new Date(next.timestamp).getTime()).toBe(oldEnd);
+    expect(server.store.events.filter(e => e.data.running)).toHaveLength(1);
+    expect(wrapper.find('.running-timer__label').text()).toBe('Review');
+  });
+
+  test('cancelling a switch leaves the timer running', async () => {
+    const server = serve({ events: [running(new Date().toISOString(), 'Report')] });
+    await mountTimer();
+    await wrapper.find('.running-timer__switch').trigger('click');
+    await wrapper.find('form').trigger('keydown.esc');
+    expect(wrapper.find('.running-timer__label').text()).toBe('Report');
+    expect(server.insertEvent).not.toHaveBeenCalled();
+    expect(server.replaceEvent).not.toHaveBeenCalled();
   });
 
   test('a failed start keeps what was typed and says so', async () => {

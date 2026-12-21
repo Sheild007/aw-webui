@@ -10,6 +10,16 @@ export function createFakeServer({ settings = {}, events = [] } = {}) {
     store,
     get_settings: jest.fn(async () => copy(store.settings)),
     ensureBucket: jest.fn(async () => undefined),
+    getBuckets: jest.fn(async () => ({
+      'aw-stopwatch': { id: 'aw-stopwatch', type: 'general.stopwatch', hostname: 'unknown' },
+    })),
+    // Events overlapping the period, as the server returns them.
+    getEvents: jest.fn(async (_bucket, { start, end }) =>
+      copy(store.events).filter(e => {
+        const from = new Date(e.timestamp).getTime();
+        return from < end.getTime() && from + e.duration * 1000 > start.getTime();
+      })
+    ),
     insertEvent: jest.fn(async (_bucket, event) => {
       if (event.id !== undefined) throw Error("Can't insert event with ID assigned");
       store.events.push({ id: nextId++, ...copy(event) });

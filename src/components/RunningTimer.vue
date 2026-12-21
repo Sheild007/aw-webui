@@ -1,23 +1,29 @@
 <template lang="pug">
-section.running-timer(:class="{ 'is-running': timer }" :aria-label="$t('ui.runningTimer.title')")
-  template(v-if="timer")
+section.running-timer(:class="{ 'is-running': timer && !switching }" :aria-label="$t('ui.runningTimer.title')")
+  template(v-if="timer && !switching")
     div.running-timer__text
       div.running-timer__label(:title="label") {{ label }}
       div.running-timer__clock(role="timer") {{ elapsed }}
+    button.running-timer__button.running-timer__switch(type="button" :disabled="busy" :aria-label="$t('ui.runningTimer.switch')" :title="$t('ui.runningTimer.switch')" @click="startSwitch")
+      icon(name="exchange-alt" scale="0.75")
     button.running-timer__button(type="button" :disabled="busy" :aria-label="$t('ui.runningTimer.stop')" :title="$t('ui.stopwatchEntry.stop')" @click="stop")
       icon(name="stop" scale="0.8")
-  form.running-timer__form(v-else @submit.prevent="start")
-    input.running-timer__input(v-model="draft" type="text" :list="listId" :placeholder="$t('ui.runningTimer.placeholder')" :aria-label="$t('ui.runningTimer.placeholder')")
+  form.running-timer__form(v-else @submit.prevent="start" @keydown.esc="switching = false")
+    input.running-timer__input(ref="input" v-model="draft" type="text" :list="listId" :placeholder="placeholder" :aria-label="placeholder")
     datalist(:id="listId")
       option(v-for="ticket in openTickets" :key="ticket.id" :value="ticket.title")
     button.running-timer__button(type="submit" :disabled="busy || !draft.trim()" :aria-label="$t('stopwatch.start')" :title="$t('stopwatch.start')")
       icon(name="play" scale="0.8")
+    button.running-timer__cancel(v-if="switching" type="button" :aria-label="$t('common.cancel')" :title="$t('common.cancel')" @click="switching = false")
+      icon(name="times" scale="0.7")
   p.running-timer__error(v-if="failed" role="alert") {{ $t('ui.runningTimer.failed') }}
 </template>
 
 <script lang="ts">
+import 'vue-awesome/icons/exchange-alt';
 import 'vue-awesome/icons/play';
 import 'vue-awesome/icons/stop';
+import 'vue-awesome/icons/times';
 import { getClient } from '~/util/awclient';
 import { formatElapsed, getRunningTimers, startTimer, stopTimer } from '~/util/stopwatch';
 import { useTicketsStore } from '~/stores/tickets';
@@ -30,7 +36,14 @@ const REFRESH_MS = 30 * 1000;
 export default {
   name: 'RunningTimer',
   data() {
-    return { timer: null, draft: '', now: Date.now(), busy: false, failed: false };
+    return {
+      timer: null,
+      draft: '',
+      now: Date.now(),
+      busy: false,
+      failed: false,
+      switching: false,
+    };
   },
   computed: {
     // Rendered in both the sidebar and the drawer, and ids must be unique.
@@ -38,7 +51,14 @@ export default {
       return `running-timer-tickets-${this._uid}`;
     },
     openTickets() {
-      return useTicketsStore().tickets.filter(t => t.status !== 'done');
+      // Switching to the ticket that already runs would only split its entry.
+      const current = this.switching ? this.timer?.data.ticket : undefined;
+      return useTicketsStore().tickets.filter(t => t.status !== 'done' && t.id !== current);
+    },
+    placeholder(): string {
+      return this.switching
+        ? this.$t('ui.runningTimer.switchTo')
+        : this.$t('ui.runningTimer.placeholder');
     },
     label(): string {
       return (
@@ -70,6 +90,12 @@ export default {
         // failures keep the last known timer, which is still running server-side.
       }
     },
+    async startSwitch() {
+      this.switching = true;
+      this.draft = '';
+      await this.$nextTick();
+      this.$refs.input.focus();
+    },
     start() {
       const label = this.draft.trim();
       return this.change(async () => {
@@ -77,8 +103,12 @@ export default {
         const tickets = useTicketsStore();
         const ticket = await tickets.add(label, '', 'doing');
         if (ticket.status !== 'doing') await tickets.edit(ticket.id, { status: 'doing' });
-        await startTimer(getClient(), { label: ticket.title, ticket: ticket.id });
+        // startTimer stops the running timer at the same moment, so a switch leaves no gap.
+        if (ticket.id !== this.timer?.data.ticket) {
+          await startTimer(getClient(), { label: ticket.title, ticket: ticket.id });
+        }
         this.draft = '';
+        this.switching = false;
       });
     },
     stop() {
@@ -187,6 +217,23 @@ export default {
   &:disabled {
     opacity: 0.35;
   }
+
+  .fa-icon {
+    margin: 0;
+  }
+}
+
+.running-timer__switch {
+  margin-right: 0.4rem;
+}
+
+.running-timer__cancel {
+  background: none;
+  border: 0;
+  color: var(--aw-text-muted);
+  flex: none;
+  margin-left: 0.25rem;
+  padding: 0.25rem;
 
   .fa-icon {
     margin: 0;
