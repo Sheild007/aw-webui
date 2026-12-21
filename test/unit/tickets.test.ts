@@ -105,6 +105,7 @@ describe('Tickets page', () => {
     wrapper = mount(Tickets, {
       stubs: {
         icon: true,
+        'router-link': { props: ['to'], template: '<a><slot /></a>' },
         'b-button': {
           template: '<button :type="$attrs.type" @click="$emit(\'click\')"><slot /></button>',
         },
@@ -129,6 +130,47 @@ describe('Tickets page', () => {
     expect(saved.status).toBe('doing');
     expect(server.store.events[0].data.ticket).toBe(saved.id);
     expect(wrapper.find('li').classes()).toContain('is-running');
+  });
+
+  test('shows this week and this month, and links each time to its report', async () => {
+    // Only the clock is faked: the tests wait on real timeouts.
+    jest.useFakeTimers({
+      now: new Date('2026-04-15T15:00:00'), // a Wednesday
+      doNotFake: [
+        'setTimeout',
+        'clearTimeout',
+        'setInterval',
+        'clearInterval',
+        'nextTick',
+        'setImmediate',
+        'queueMicrotask',
+      ],
+    });
+    const at = (start, hours, extra = {}) => ({
+      timestamp: new Date(start).toISOString(),
+      duration: hours * 3600,
+      data: { ticket: 'a', label: 'Report', running: false, ...extra },
+    });
+    serve({
+      settings: { tickets: [ticket('a', 'Report', { status: 'doing' })] },
+      events: [
+        at('2026-04-14T09:00:00', 2), // this week
+        at('2026-04-02T09:00:00', 3), // this month, an earlier week
+        at('2026-03-30T10:00:00', 1), // Monday of the week before: neither
+        { ...at('2026-04-15T14:00:00', 0), data: { ticket: 'a', label: 'Report', running: true } },
+      ],
+    });
+    try {
+      await mountPage();
+      expect(wrapper.find('[data-testid="week-total"]').text()).toBe('3h 0m this week');
+      expect(wrapper.find('[data-testid="month-total"]').text()).toBe('6h 0m this month');
+      expect(wrapper.find('.tickets__time').props('to')).toEqual({
+        path: '/reports',
+        query: { ticket: 'a', range: 'all' },
+      });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   test('deleting needs a second click and leaves the logged time', async () => {

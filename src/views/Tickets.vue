@@ -1,6 +1,10 @@
 <template lang="pug">
 div.tickets
-  h1 {{ $t('nav.tickets') }}
+  header.tickets__header
+    h1 {{ $t('nav.tickets') }}
+    p.tickets__totals(v-if="totals")
+      span(data-testid="week-total") #[strong {{ short(totals.week) }}] {{ $t('tickets.thisWeek') }}
+      span(data-testid="month-total") #[strong {{ short(totals.month) }}] {{ $t('tickets.thisMonth') }}
 
   form.tickets__add(@submit.prevent="add")
     input.form-control(v-model="title" type="text" :placeholder="$t('tickets.titlePlaceholder')" :aria-label="$t('tickets.title')" data-testid="ticket-title")
@@ -24,7 +28,9 @@ div.tickets
           button.tickets__title(type="button" :aria-expanded="editing === ticket.id ? 'true' : 'false'" @click="edit(ticket)")
             span {{ ticket.title }}
             small(v-if="ticket.project") {{ ticket.project }}
-          span.tickets__time {{ time(ticket) }}
+          router-link.tickets__time(v-if="time(ticket)" :to="{ path: '/reports', query: { ticket: ticket.id, range: 'all' } }" :title="$t('tickets.stats')" :aria-label="time(ticket) + ', ' + $t('tickets.stats')")
+            | {{ time(ticket) }}
+            icon(name="chevron-right" scale="0.6")
         form.tickets__editor(v-if="editing === ticket.id" @submit.prevent="save")
           label
             span {{ $t('tickets.title') }}
@@ -47,14 +53,23 @@ div.tickets
 </template>
 
 <script lang="ts">
+import 'vue-awesome/icons/chevron-right';
 import 'vue-awesome/icons/play';
 import 'vue-awesome/icons/stop';
 import { useSettingsStore } from '~/stores/settings';
 import { useTicketsStore } from '~/stores/tickets';
 import { getClient } from '~/util/awclient';
-import { getRunningTimers, getTicketSeconds, startTimer, stopTimer } from '~/util/stopwatch';
+import { dayPeriods, weekPeriods } from '~/util/goal';
+import {
+  getRunningTimers,
+  getTicketSeconds,
+  getTimerEvents,
+  startTimer,
+  stopTimer,
+} from '~/util/stopwatch';
 import { findByTitle, TICKET_STATUSES, Ticket } from '~/util/tickets';
-import { compact_duration } from '~/util/time';
+import { compact_duration, get_today_with_offset } from '~/util/time';
+import { coveredSeconds, timerSpans } from '~/util/today';
 
 export default {
   name: 'Tickets',
@@ -72,6 +87,8 @@ export default {
       draft: null,
       running: [],
       seconds: {} as Record<string, number>,
+      // Timer entries of this week and month, for the totals at the top
+      recent: null,
       now: Date.now(),
     };
   },
@@ -84,6 +101,19 @@ export default {
     },
     runningTicket(): string | undefined {
       return this.running[0]?.data.ticket;
+    },
+    totals() {
+      if (!this.recent) return null;
+      const { startOfDay, startOfWeek } = useSettingsStore();
+      const today = get_today_with_offset(startOfDay);
+      const week = weekPeriods(today, startOfDay, startOfWeek);
+      const month = dayPeriods(today, Number(today.slice(8)), startOfDay);
+      const span = (days: { start: number; end: number }[]) => ({
+        start: days[0].start,
+        end: days[days.length - 1].end,
+      });
+      const seconds = days => coveredSeconds(timerSpans(this.recent, span(days), this.now));
+      return { week: seconds(week), month: seconds(month) };
     },
     duplicate(): boolean {
       const other = findByTitle(this.store.tickets, this.draft.title);
@@ -100,6 +130,7 @@ export default {
     this.$root.$off('aw-timers-changed', this.refresh);
   },
   methods: {
+    short: compact_duration,
     statusName(stage: string): string {
       if (stage === 'doing') return this.$t('tickets.doing');
       return stage === 'done' ? this.$t('tickets.done') : this.$t('tickets.todo');
@@ -123,6 +154,19 @@ export default {
         this.now = Date.now();
       } catch {
         // No stopwatch bucket before the first timer: there are no times to show yet.
+      }
+      try {
+        // The week can start in the previous month, so ask from whichever starts first.
+        const { startOfDay, startOfWeek } = useSettingsStore();
+        const today = get_today_with_offset(startOfDay);
+        const from = Math.min(
+          weekPeriods(today, startOfDay, startOfWeek)[0].start,
+          dayPeriods(today, Number(today.slice(8)), startOfDay)[0].start
+        );
+        this.recent = await getTimerEvents(getClient(), { start: from, end: Date.now() });
+      } catch {
+        // The totals are extra; the tickets stay usable without them.
+        this.recent = null;
       }
     },
     async run(action: () => Promise<void>) {
@@ -181,10 +225,6 @@ export default {
 <style lang="scss" scoped>
 .tickets {
   max-width: 52rem;
-
-  h1 {
-    margin-bottom: 1.25rem;
-  }
 
   h2 {
     align-items: baseline;
@@ -277,6 +317,55 @@ export default {
   }
 }
 
+.tickets__header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.tickets__totals {
+  color: var(--aw-text-muted);
+  display: flex;
+  font-size: 0.875rem;
+  gap: 1.25rem;
+  margin: 0;
+
+  strong {
+    color: var(--aw-text);
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    margin-right: 0.2rem;
+  }
+}
+
+.tickets__time {
+  align-items: center;
+  border-radius: var(--aw-radius-sm);
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.2rem 0.4rem;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--aw-fill);
+    color: var(--aw-text);
+    text-decoration: none;
+  }
+
+  .fa-icon {
+    margin: 0;
+    opacity: 0.6;
+  }
+}
+
 .tickets__count,
 .tickets__time {
   color: var(--aw-text-muted);
@@ -284,6 +373,7 @@ export default {
   font-weight: 400;
 }
 
+.tickets__time:focus-visible,
 .tickets__toggle:focus-visible,
 .tickets__title:focus-visible,
 .tickets__link:focus-visible {

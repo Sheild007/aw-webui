@@ -2,7 +2,8 @@
 ul.time-list(:class="{ 'time-list--bars': bars }")
   li(v-for="(row, i) in rows" :key="i")
     i.time-list__swatch(v-if="row.color" :style="{ backgroundColor: row.color }")
-    span.time-list__name(:title="row.name") {{ row.name }}
+    router-link.time-list__name(v-if="row.to" :to="row.to" :title="row.name") {{ row.name }}
+    span.time-list__name(v-else :title="row.name") {{ row.name }}
     span.time-list__time {{ row.seconds | shortduration }}
     span.time-list__bar(v-if="bars" :style="{ width: (row.seconds / rows[0].seconds) * 100 + '%' }")
 </template>
@@ -14,7 +15,7 @@ export default {
   name: 'TimeList',
   filters: { shortduration: compact_duration },
   props: {
-    // { name, seconds, color? }, longest first
+    // { name, seconds, color?, to? }, longest first; `to` links the name
     rows: { type: Array, required: true },
     bars: { type: Boolean, default: false },
   },
@@ -47,6 +48,14 @@ export default {
   flex: none;
   height: 0.8rem;
   width: 0.8rem;
+}
+
+a.time-list__name {
+  color: inherit;
+
+  &:hover {
+    color: var(--aw-accent);
+  }
 }
 
 .time-list__name {

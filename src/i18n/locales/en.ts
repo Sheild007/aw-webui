@@ -54,6 +54,9 @@ export default {
     },
   },
   tickets: {
+    stats: 'Where the time went',
+    thisWeek: 'this week',
+    thisMonth: 'this month',
     title: 'Title',
     titlePlaceholder: 'New ticket, for example: Fix login redirect',
     project: 'Project',
