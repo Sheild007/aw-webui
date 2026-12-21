@@ -18,7 +18,7 @@ div.sunburst
 
 <style scoped lang="scss">
 .sunburst {
-  font-family: 'Open Sans', sans-serif;
+  font-family: var(--aw-font);
   font-size: 12px;
   font-weight: 400;
   width: 100%;

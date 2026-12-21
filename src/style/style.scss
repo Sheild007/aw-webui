@@ -40,6 +40,13 @@ h3 {
   letter-spacing: -0.018em;
 }
 
+// Older pages open with an h3; give every page title the same size.
+.aw-main > div > h3:first-child,
+.aw-main > div > div > h3:first-child {
+  font-size: 1.9rem;
+  letter-spacing: -0.022em;
+}
+
 body {
   background-color: var(--aw-bg);
 }

@@ -115,12 +115,8 @@ div
   min-width: 0;
 }
 
-.btn-group {
-  input[type='radio']:checked + label {
-    background-color: #495057;
-    color: #fff;
-    border-color: #495057;
-  }
+.btn-group label {
+  margin-bottom: 0;
 }
 
 @media (max-width: 575.98px) {

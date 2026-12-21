@@ -26,11 +26,11 @@ div
 
 <style scoped lang="scss">
 .stopwatch-entry {
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--aw-line);
 }
 
 .stopwatch-entry:hover {
-  background-color: #f8f9fa;
+  background-color: var(--aw-fill);
 }
 
 .stopwatch-entry__actions {

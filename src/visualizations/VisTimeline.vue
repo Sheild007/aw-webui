@@ -31,6 +31,18 @@ div#visualization {
     );
   }
 
+  .vis-timeline,
+  .vis-panel,
+  .vis-labelset .vis-label,
+  .vis-foreground .vis-group,
+  .vis-time-axis .vis-grid {
+    border-color: var(--aw-line);
+  }
+
+  .vis-timeline {
+    border-radius: var(--aw-radius);
+  }
+
   .vis-tooltip {
     // Position tooltip above the cursor instead of overlapping the timeline bars
     transform: translateY(-100%);
@@ -73,7 +85,7 @@ div#visualization {
   }
 
   .timeline-timeline {
-    font-family: sans-serif !important;
+    font-family: var(--aw-font) !important;
 
     .timeline-panel {
       box-sizing: border-box;

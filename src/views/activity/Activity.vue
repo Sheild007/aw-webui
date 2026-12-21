@@ -362,7 +362,7 @@ div
 .activity-view-navigation {
   display: flex;
   flex-wrap: nowrap;
-  border-bottom: 1px solid $lightBorderColor;
+  border-bottom: 1px solid var(--aw-line);
 }
 
 .nav.activity-view-tabs {
@@ -411,7 +411,7 @@ div
 }
 
 .activity-options-row {
-  background-color: #eee;
+  background-color: var(--aw-fill);
 }
 
 .activity-toolbar {
@@ -442,7 +442,7 @@ div
   height: 0.6rem;
   border-radius: 0.2rem;
   overflow: hidden;
-  background-color: $lightBorderColor;
+  background-color: var(--aw-line);
 }
 
 .device-breakdown-segment {
@@ -492,7 +492,7 @@ div
 }
 
 .nav {
-  border-bottom: 1px solid $lightBorderColor;
+  border-bottom: 1px solid var(--aw-line);
 
   .nav-item {
     margin-bottom: 0px;
@@ -505,23 +505,22 @@ div
       // default bootstrap vertical padding was too high
       padding: 0.25rem 1rem;
 
-      color: lighten(black, 40%);
+      color: var(--aw-text-muted);
       cursor: pointer;
       border: none;
 
       &:hover {
-        color: black !important;
-        border-bottom: 3px solid lighten(black, 70%);
+        color: var(--aw-text) !important;
+        border-bottom: 2px solid var(--aw-line);
         border-radius: 0;
       }
 
       &.router-link-exact-active {
-        color: $activeHighlightColor !important;
-        border-bottom: 3px solid lighten($activeHighlightColor, 15%);
+        color: var(--aw-accent) !important;
+        border-bottom: 2px solid var(--aw-accent);
         border-radius: 0;
 
-        // Does nothing for Verala Round
-        font-weight: bold;
+        font-weight: 600;
       }
     }
   }

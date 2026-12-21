@@ -25,7 +25,7 @@ b-button.aw-notice-bell.px-2.px-lg-1(
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #dc3545;
+  background: var(--aw-danger);
 }
 </style>
 

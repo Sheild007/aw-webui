@@ -177,20 +177,21 @@ export default {
 }
 
 ::v-deep .settings-nav .nav-link {
-  color: #495057;
-  border-radius: 0.25rem;
+  color: var(--aw-text);
+  border-radius: var(--aw-radius-sm);
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.125rem;
 }
 
 ::v-deep .settings-nav .nav-link:hover {
-  background-color: #f0f1f3;
+  background-color: var(--aw-fill);
 }
 
 ::v-deep .settings-nav .nav-link.active,
 ::v-deep .settings-nav .nav-link.active:hover {
-  background-color: #495057 !important;
-  color: #fff !important;
+  background-color: var(--aw-accent-soft) !important;
+  color: var(--aw-accent) !important;
+  font-weight: 600;
 }
 
 .settings-content {

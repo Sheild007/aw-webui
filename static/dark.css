@@ -131,17 +131,8 @@ hr {
   color: var(--aw-text) !important;
 }
 
-.btn-outline-warning:hover {
-  color: #212529 !important;
-}
-
 .row.class:hover {
   background-color: var(--aw-line) !important;
-}
-
-.btn-outline-secondary:hover {
-  background-color: var(--aw-fill-strong) !important;
-  color: var(--aw-text) !important;
 }
 
 .modal-content {
@@ -167,10 +158,6 @@ hr {
   color: var(--aw-text) !important;
 }
 
-.btn-warning {
-  color: #212529 !important;
-}
-
 [class*=table-responsive-] > .table,
 .table {
   color: var(--aw-text) !important;
@@ -186,11 +173,6 @@ hr {
 .table-hover tbody tr:hover {
   color: #fff !important;
   background-color: hsla(0, 0%, 100%, .075) !important;
-}
-
-[class*=table-responsive-] > .table .btn-outline-secondary {
-  background-color: #ffc107 !important;
-  color: #212529 !important;
 }
 
 .card {
@@ -251,8 +233,7 @@ hr {
 }
 
 #visualization *:not([style*="border:"]):not([style*="border-color:"]), svg,
-.nav.nav-tabs,
-.btn-outline-secondary {
+.nav.nav-tabs {
   border-color: var(--aw-line) !important;
 }
 
@@ -306,11 +287,6 @@ div[style="color: rgb(85, 85, 85); font-size: 0.9em;"] {
   color: var(--aw-text) !important;
 }
 
-.stopwatch-entry:hover,
-.category-builder-word:hover>* {
-  background-color: var(--aw-line) !important;
-}
-
 .category-builder-word .table td,
 .category-builder-word .table th {
   border-color: var(--aw-line);
@@ -330,102 +306,6 @@ div[style="color: rgb(85, 85, 85); font-size: 0.9em;"] {
 
 [aria-sort="descending"] {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='101' height='101' preserveAspectRatio='none' fill='white'%3E%3Cpath opacity='.4' d='m51 1 25 23 24 22H1l25-22z'/%3E%3Cpath opacity='.8' d='m51 101 25-23 24-22H1l25 22z'/%3E%3C/svg%3E") !important;
-}
-
-.alert-success {
-  color: hsl(135, 70%, 90%);
-  background-color: hsl(135, 60%, 30%);
-  border-color: hsl(135, 60%, 25%);
-}
-
-.alert-info {
-  color: hsl(190, 70%, 90%);
-  background-color: hsl(190, 60%, 30%);
-  border-color: hsl(190, 60%, 25%);
-}
-
-.alert-warning {
-  color: hsl(45, 70%, 90%);
-  background-color: hsl(45, 60%, 30%);
-  border-color: hsl(45, 60%, 25%);
-}
-
-.alert-danger {
-  color: hsl(355, 70%, 90%);
-  background-color: hsl(355, 60%, 30%);
-  border-color: hsl(355, 60%, 25%);
-}
-
-.alert-dismissible .close {
-  text-shadow: none;
-}
-
-/* Links inside dark-mode colored alerts inherit Bootstrap's default
-   darker variant which sits ~equal-luminance with the alert background.
-   Push them brighter and underline so they read clearly. */
-.alert-success a,
-.alert-info a,
-.alert-warning a,
-.alert-danger a {
-  color: #fff !important;
-  text-decoration: underline;
-}
-
-.alert-success a:hover,
-.alert-info a:hover,
-.alert-warning a:hover,
-.alert-danger a:hover {
-  color: #fff !important;
-  opacity: 0.85;
-}
-
-/* ---- Components introduced by the pre-release polish PR ---- */
-
-/* Timeline toolbar chips + filter popover */
-.timeline-chip {
-  background: var(--aw-surface) !important;
-  border-color: var(--aw-line) !important;
-  color: var(--aw-text) !important;
-}
-
-.timeline-chip--clickable:hover {
-  background: var(--aw-line) !important;
-}
-
-.timeline-filters-panel {
-  background: var(--aw-surface) !important;
-  border-color: var(--aw-line) !important;
-  color: var(--aw-text) !important;
-}
-
-/* Quick-range chips (InputTimeInterval) */
-.input-time-interval .btn-group .btn-light {
-  background: var(--aw-surface) !important;
-  border-color: var(--aw-line) !important;
-  color: var(--aw-text) !important;
-}
-
-.input-time-interval .btn-group input[type='radio']:checked + label {
-  background: var(--aw-text) !important;
-  border-color: var(--aw-text) !important;
-  color: var(--aw-surface) !important;
-}
-
-/* Buckets: ghost kebab + "unknown" device card */
-.kebab-dropdown > .btn {
-  background: transparent !important;
-  color: var(--aw-text-muted) !important;
-}
-
-.kebab-dropdown > .btn:hover,
-.kebab-dropdown > .btn:focus,
-.kebab-dropdown.show > .btn {
-  background: var(--aw-line) !important;
-  color: var(--aw-text) !important;
-}
-
-.bucket-card--unknown {
-  background: #15181e !important;
 }
 
 /* Settings vertical pill nav */
@@ -449,59 +329,3 @@ div[style="color: rgb(85, 85, 85); font-size: 0.9em;"] {
 }
 
 /* Activity period button-group */
-.btn-outline-dark {
-  color: var(--aw-text) !important;
-  border-color: var(--aw-line) !important;
-}
-
-/* Outline buttons need explicit color overrides — the generic
-   `button { color: var(--aw-text) !important }` rule above wipes Bootstrap's
-   variant text colors on <button>s, while <label class="btn">s
-   (e.g. the file-input "Import" button) escape that rule and keep
-   the Bootstrap defaults. Pin every outline-* variant explicitly so
-   they match across both element types. */
-.btn-outline-primary,
-label.btn-outline-primary {
-  color: #5cb3ff !important;
-  border-color: #5cb3ff !important;
-}
-
-.btn-outline-primary:hover,
-label.btn-outline-primary:hover,
-.btn-outline-primary:not(:disabled):not(.disabled).active,
-.btn-outline-primary:not(:disabled):not(.disabled):active {
-  background-color: #5cb3ff !important;
-  color: var(--aw-bg) !important;
-  border-color: #5cb3ff !important;
-}
-
-.btn-outline-warning,
-label.btn-outline-warning {
-  color: #ffd84d !important;
-  border-color: #ffd84d !important;
-}
-
-.btn-outline-warning:not(:hover) {
-  background-color: transparent !important;
-}
-
-.btn-outline-danger,
-label.btn-outline-danger {
-  color: #ff6b6b !important;
-  border-color: #ff6b6b !important;
-}
-
-.btn-outline-danger:hover {
-  background-color: #ff6b6b !important;
-  color: var(--aw-bg) !important;
-  border-color: #ff6b6b !important;
-}
-
-.btn-outline-dark:hover,
-.btn-outline-dark.active,
-.btn-outline-dark:not(:disabled):not(.disabled).active,
-.btn-outline-dark:not(:disabled):not(.disabled):active {
-  background-color: var(--aw-text) !important;
-  color: var(--aw-bg) !important;
-  border-color: var(--aw-text) !important;
-}
