@@ -1,0 +1,60 @@
+// Building blocks shared by the Today and Reports pages
+
+.aw-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.aw-total {
+  margin: 0;
+
+  strong {
+    display: block;
+    font-size: clamp(2rem, 8vw, 2.75rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  span {
+    color: var(--aw-text-muted);
+  }
+}
+
+.aw-total--quiet strong {
+  color: var(--aw-text-muted);
+  font-weight: 400;
+}
+
+.aw-columns {
+  display: grid;
+  gap: 2.5rem 4rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.aw-section-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+  min-height: 2rem;
+
+  h2 {
+    font-size: 1.0625rem;
+    margin: 0;
+  }
+
+  a {
+    font-size: 0.875rem;
+  }
+}
+
+.aw-section-empty {
+  border-top: 1px solid var(--aw-line);
+  color: var(--aw-text-muted);
+  margin: 0;
+  padding-top: 0.75rem;
+}

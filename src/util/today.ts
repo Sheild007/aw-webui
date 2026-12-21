@@ -21,6 +21,18 @@ export function mergeSpans(spans: Span[]): Span[] {
   return merged;
 }
 
+/**
+ * Spans for drawing. Idle detection splits activity at every short pause; joining
+ * gaps under a minute keeps the picture readable. Not for totals.
+ */
+export function joinSpans(spans: Span[]): Span[] {
+  const minute = 60 * 1000;
+  return mergeSpans(spans.map(s => ({ start: s.start, end: s.end + minute }))).map(s => ({
+    start: s.start,
+    end: s.end - minute,
+  }));
+}
+
 /** Time covered by the spans in seconds, counting overlaps once. */
 export function coveredSeconds(spans: Span[]): number {
   return mergeSpans(spans).reduce((sum, s) => sum + (s.end - s.start) / 1000, 0);

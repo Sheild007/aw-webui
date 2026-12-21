@@ -28,9 +28,9 @@ mixin navMain
     icon(name="layer-group")
     span {{ $t('activity.allDevices') }}
 
-  b-nav-item(to="/work-report")
-    icon(name="briefcase")
-    span {{ $t('nav.workReport') }}
+  b-nav-item(to="/reports")
+    icon(name="chart-bar")
+    span {{ $t('nav.reports') }}
 
 //- Specialist tools stay one level down so the everyday pages are easy to find.
 mixin navMore(id)
@@ -55,6 +55,9 @@ mixin navMore(id)
     b-nav-item(to="/stopwatch")
       icon(name="stopwatch")
       span {{ $t('nav.stopwatch') }}
+    b-nav-item(to="/work-report")
+      icon(name="briefcase")
+      span {{ $t('nav.workReport') }}
     b-nav-item(to="/billing")
       icon(name="dollar-sign")
       span {{ $t('ui.header.billableHours') }}
@@ -173,6 +176,7 @@ import 'vue-awesome/icons/chart-line';
 import 'vue-awesome/icons/chart-pie';
 import 'vue-awesome/icons/flag-checkered';
 import 'vue-awesome/icons/stopwatch';
+import 'vue-awesome/icons/chart-bar';
 import 'vue-awesome/icons/tasks';
 import 'vue-awesome/icons/robot';
 import 'vue-awesome/icons/cog';
@@ -199,6 +203,7 @@ import { connectNativeBridge, NATIVE_MENU_ACTIONS, NativeBridge } from '~/util/n
 const MORE_PATHS = [
   '/search',
   '/category-builder',
+  '/work-report',
   '/billing',
   '/stopwatch',
   '/buckets',

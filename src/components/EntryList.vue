@@ -2,7 +2,7 @@
 section.entries
   div.entries__heading
     h2 {{ $t('entries.title') }}
-    b-button(size="sm" variant="light" data-testid="add-entry" @click="$refs.editor.show()")
+    b-button(size="sm" variant="light" data-testid="add-entry" @click="$refs.editor.show(null, until)")
       icon(name="plus" scale="0.8")
       | {{ $t('entries.add') }}
   ul.entries__list(v-if="rows.length")
@@ -29,6 +29,8 @@ export default {
   props: {
     events: { type: Array, required: true },
     now: { type: Number, required: true },
+    // Where a new entry is suggested to end, so adding one to a past day starts there
+    until: { type: Number, default: undefined },
   },
   computed: {
     rows() {

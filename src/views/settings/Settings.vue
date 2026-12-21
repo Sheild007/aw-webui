@@ -28,6 +28,7 @@ import { useCategoryStore } from '~/stores/categories';
 
 import LanguageSettings from '~/views/settings/LanguageSettings.vue';
 import DaystartSettings from '~/views/settings/DaystartSettings.vue';
+import GoalSettings from '~/views/settings/GoalSettings.vue';
 import TimelineDurationSettings from '~/views/settings/TimelineDurationSettings.vue';
 import ReleaseNotificationSettings from '~/views/settings/ReleaseNotificationSettings.vue';
 import UncategorizedHintSettings from '~/views/settings/UncategorizedHintSettings.vue';
@@ -54,6 +55,7 @@ export default {
   components: {
     LanguageSettings,
     DaystartSettings,
+    GoalSettings,
     TimelineDurationSettings,
     ReleaseNotificationSettings,
     UncategorizedHintSettings,
@@ -105,6 +107,7 @@ export default {
         components: [
           { name: 'LanguageSettings' },
           { name: 'DaystartSettings' },
+          { name: 'GoalSettings' },
           { name: 'TimelineDurationSettings' },
           { name: 'LandingPageSettings' },
           { name: 'UncategorizedHintSettings' },

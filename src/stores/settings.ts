@@ -125,6 +125,10 @@ interface State {
   alerts: AlertGoal[];
   // Work items that timers are logged on. Managed by stores/tickets.ts.
   tickets: Ticket[];
+  // Hours to log per working day; 0 turns the goal off.
+  dailyGoalHours: number;
+  // Weekdays as in Date.getDay(), where Sunday is 0. Other days never break the streak.
+  workDays: number[];
 
   // Whether to show certain WIP features
   devmode: boolean;
@@ -200,6 +204,8 @@ export const useSettingsStore = defineStore('settings', {
     category_builder_ignored_words: [],
     alerts: [],
     tickets: [],
+    dailyGoalHours: 6,
+    workDays: [1, 2, 3, 4, 5],
 
     // Developer settings
     // NOTE: PRODUCTION might be undefined (in tests, for example)

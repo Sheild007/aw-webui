@@ -13,7 +13,7 @@ figure.day-ribbon(:aria-label="summary" role="img")
       )
     div.day-ribbon__lane.day-ribbon__lane--active
       div.day-ribbon__active(v-for="(span, i) in active" :key="'a' + i" :style="position(span)" :title="describe(span)")
-    div.day-ribbon__now(:style="{ insetInlineStart: percent(now) }")
+    div.day-ribbon__now(v-if="live" :style="{ insetInlineStart: percent(now) }")
   figcaption.day-ribbon__legend
     span #[i.day-ribbon__key.day-ribbon__key--timer] {{ $t('today.timed') }}
     span #[i.day-ribbon__key] {{ $t('today.atComputer') }}
@@ -31,7 +31,9 @@ export default {
     active: { type: Array, required: true },
     // Label -> CSS color, shared with the list below so both read as one.
     colors: { type: Object, required: true },
+    // The latest moment to show. Marked as the present unless `live` is off.
     now: { type: Number, required: true },
+    live: { type: Boolean, default: true },
     summary: { type: String, required: true },
   },
   computed: {

@@ -45,6 +45,7 @@ body {
 }
 
 @import "controls";
+@import "summary";
 
 // Custom visualizations load in iframes. The iframe inherits `color-scheme`
 // from the page (see static/dark.css) but its embedded document still paints

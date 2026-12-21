@@ -1,4 +1,5 @@
 import type { AWClient, IEvent } from 'aw-client';
+import { useBucketsStore } from '~/stores/buckets';
 
 export const STOPWATCH_BUCKET = 'aw-stopwatch';
 
@@ -35,6 +36,27 @@ export async function getRunningTimers(client: AWClient): Promise<IEvent[]> {
     'limit_events(filter_keyvals(events, "running", [true]), 100)'
   );
   return events.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+}
+
+/** Everything on timers within the period, including those that started before it. */
+export async function getTimerEvents(
+  client: AWClient,
+  period: { start: number; end: number }
+): Promise<IEvent[]> {
+  const buckets = useBucketsStore();
+  await buckets.ensureLoaded();
+  if (!buckets.getBucket(STOPWATCH_BUCKET)) return [];
+  const [events, running] = await Promise.all([
+    client.getEvents(STOPWATCH_BUCKET, {
+      start: new Date(period.start),
+      end: new Date(period.end),
+      limit: -1,
+    }),
+    // A running timer is stored with zero length at its start, so a period that
+    // begins later does not include it.
+    getRunningTimers(client),
+  ]);
+  return [...events, ...running.filter(r => !events.some(e => e.id === r.id))];
 }
 
 /** Finished seconds per ticket id, over all time. */

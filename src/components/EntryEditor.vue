@@ -60,11 +60,11 @@ export default {
     },
   },
   methods: {
-    /** Opens for an existing entry, or for a new one covering the last half hour. */
-    show(event = null) {
+    /** Opens for an existing entry, or for a new one covering the half hour before `until`. */
+    show(event = null, until = Date.now()) {
       this.original = event;
-      const start = event ? moment(event.timestamp) : moment().subtract(30, 'minutes');
-      const end = event ? moment(start).add(event.duration, 'seconds') : moment();
+      const start = event ? moment(event.timestamp) : moment(until).subtract(30, 'minutes');
+      const end = event ? moment(start).add(event.duration, 'seconds') : moment(until);
       this.form = {
         id: event?.id,
         name: event ? entryName(event, this.tickets) : '',

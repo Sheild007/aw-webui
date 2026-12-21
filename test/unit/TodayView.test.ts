@@ -2,7 +2,12 @@ import { shallowMount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import Today from '~/views/Today.vue';
 import { useServerStore } from '~/stores/server';
+import { useSettingsStore } from '~/stores/settings';
 import { getClient } from '~/util/awclient';
+import GoalMeter from '~/components/GoalMeter.vue';
+import MostUsed from '~/components/MostUsed.vue';
+import SegmentedControl from '~/components/SegmentedControl.vue';
+import TimeList from '~/components/TimeList.vue';
 
 jest.mock('~/util/awclient', () => ({ getClient: jest.fn() }));
 
@@ -60,14 +65,18 @@ describe('Today', () => {
 
   async function mountToday() {
     wrapper = shallowMount(Today, {
-      stubs: [
-        'icon',
-        'router-link',
-        'b-button',
-        'aw-idle-review',
-        'aw-day-ribbon',
-        'aw-entry-list',
-      ],
+      stubs: {
+        icon: true,
+        'router-link': true,
+        'b-button': true,
+        'aw-idle-review': true,
+        'aw-day-ribbon': true,
+        'aw-entry-list': true,
+        'goal-meter': GoalMeter,
+        'most-used': MostUsed,
+        'segmented-control': SegmentedControl,
+        'time-list': TimeList,
+      },
     });
     await flushPromises();
     return wrapper;
@@ -116,6 +125,17 @@ describe('Today', () => {
     await mountToday();
     await wrapper.findAll('[aria-pressed]').at(1).trigger('click');
     expect(wrapper.text()).not.toContain('browser extension');
+  });
+
+  test('shows progress to the goal on a working day only', async () => {
+    mockServer();
+    await mountToday();
+    // NOW is a Tuesday. One of the default six hours is done.
+    expect(wrapper.find('[role="progressbar"]').attributes('aria-valuenow')).toBe('16');
+    expect(wrapper.text()).toContain('5h 0m to go');
+    useSettingsStore().$patch({ workDays: [1] });
+    await flushPromises();
+    expect(wrapper.find('[role="progressbar"]').exists()).toBe(false);
   });
 
   test('offers a retry instead of zeros when loading fails', async () => {
