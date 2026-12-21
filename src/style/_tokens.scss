@@ -1,0 +1,50 @@
+// Design tokens. Components read these roles instead of hard-coded colors, so a
+// theme is one block of values: light here, dark in static/dark.css.
+:root {
+  // Surfaces, from the back forward
+  --aw-bg: #ffffff;
+  --aw-sidebar: #f4f5f7;
+  --aw-surface: #ffffff;
+  --aw-raised: #ffffff;
+  --aw-fill: rgba(38, 48, 71, 0.06);
+  --aw-fill-strong: rgba(38, 48, 71, 0.11);
+  --aw-line: #e3e5ea;
+
+  --aw-text: #1b1f27;
+  // 5.9:1 on --aw-bg and 5.4:1 on --aw-sidebar, so it can carry real content.
+  --aw-text-muted: #5c6472;
+
+  --aw-accent: #1b64be;
+  --aw-accent-hover: #1757ac;
+  --aw-accent-soft: #e4effc;
+  --aw-on-accent: #ffffff;
+  // Filled block for something happening right now. White text in both themes.
+  --aw-live: #1b64be;
+  --aw-danger: #c42b32;
+  --aw-warning-soft: #fff3d6;
+  --aw-warning-text: #6b4a00;
+
+  // Categorical data colors. The order is what keeps neighbours distinguishable
+  // for color-blind readers, so assign from 1 upward and do not reorder.
+  --aw-series-1: #257de0;
+  --aw-series-2: #f47230;
+  --aw-series-3: #00b894;
+  --aw-series-4: #f2a600;
+  --aw-series-5: #ee7fac;
+  --aw-series-6: #008a17;
+  --aw-series-7: #6a4ce2;
+  --aw-series-8: #ec4647;
+  --aw-series-rest: #9aa1ad;
+
+  --aw-radius-sm: 6px;
+  --aw-radius: 9px;
+  --aw-radius-lg: 14px;
+  --aw-shadow-float: 0 0 0 1px rgba(20, 26, 40, 0.06), 0 12px 32px -8px rgba(20, 26, 40, 0.24);
+
+  // GNOME's own font comes before the generic names, which Chromium resolves to Noto there.
+  --aw-font: -apple-system, 'Adwaita Sans', BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto,
+    Cantarell, Ubuntu, 'Helvetica Neue', sans-serif;
+
+  // Critically damped feel: fast start, no overshoot.
+  --aw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

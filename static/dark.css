@@ -2,44 +2,69 @@
 
 :root {
   color-scheme: dark;
+
+  /* Same roles as src/style/_tokens.scss. Surfaces get lighter as they come forward. */
+  --aw-bg: #17181b;
+  --aw-sidebar: #1e2024;
+  --aw-surface: #1e2024;
+  --aw-raised: #26282d;
+  --aw-fill: rgba(222, 230, 246, 0.07);
+  --aw-fill-strong: rgba(222, 230, 246, 0.13);
+  --aw-line: #32353c;
+  --aw-text: #eceef2;
+  --aw-text-muted: #a2a9b6;
+  --aw-accent: #6aabf1;
+  --aw-accent-hover: #84b9f3;
+  --aw-accent-soft: #1d3350;
+  --aw-on-accent: #0d1a2b;
+  --aw-live: #1f5aa8;
+  --aw-danger: #ff7b7d;
+  --aw-warning-soft: #3a2f14;
+  --aw-warning-text: #f4d58a;
+  --aw-series-1: #338ced;
+  --aw-series-2: #e76624;
+  --aw-series-3: #00a888;
+  --aw-series-4: #d28e05;
+  --aw-series-5: #e24d8b;
+  --aw-series-6: #0aac23;
+  --aw-series-7: #9887ef;
+  --aw-series-8: #eb6263;
+  --aw-series-rest: #6f7683;
+  --aw-shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 36px -8px rgba(0, 0, 0, 0.7);
 }
 
-a, button, span, div, select {
-  outline: none;
-}
-
-body, button, html, table, pre, code {
-  color: #e9ebf0 !important;
+body, html, table, pre, code {
+  color: var(--aw-text) !important;
 }
 
 body {
-  background-color: #0f131a !important;
+  background-color: var(--aw-bg) !important;
 }
 
 hr {
-  border-color: #282c32;
+  border-color: var(--aw-line);
 }
 
 .aw-container {
-  background-color: #1a1d24 !important;
-  border-color: #282c32 !important;
+  background-color: var(--aw-surface) !important;
+  border-color: var(--aw-line) !important;
 }
 
 .aw-navbar {
-  background-color: #1a1d24 !important;
-  border-color: #282c32 !important;
+  background-color: var(--aw-surface) !important;
+  border-color: var(--aw-line) !important;
 }
 
 .nav-item a.nav-link {
-  color: #e9ebf0 !important;
+  color: var(--aw-text) !important;
 }
 
 .nav-item:hover {
-  background-color: #282c32 !important;
+  background-color: var(--aw-line) !important;
 }
 
 .navbar-brand span {
-  color: #e9ebf0 !important;
+  color: var(--aw-text) !important;
 }
 
 .navbar-toggler-icon {
@@ -47,71 +72,71 @@ hr {
 }
 
 .dropdown-menu {
-  background-color: #1a1d24 !important;
-  border-color: #282c32 !important;
-  color: #e9ebf0 !important;
+  background-color: var(--aw-surface) !important;
+  border-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 .dropdown-menu .dropdown-divider {
-  border-top-color: #282c32 !important;
+  border-top-color: var(--aw-line) !important;
 }
 
 /* Phone navigation drawer: b-sidebar renders .bg-white/.text-dark, which
    would leave the light nav-link color above on a white panel. */
 .aw-nav-drawer .b-sidebar {
-  background-color: #1a1d24 !important;
-  border-color: #282c32 !important;
-  color: #e9ebf0 !important;
+  background-color: var(--aw-surface) !important;
+  border-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 .aw-nav-drawer .b-sidebar-header,
 .aw-nav-drawer .b-sidebar-header .close {
-  color: #e9ebf0 !important;
+  color: var(--aw-text) !important;
 }
 
 /* Bootstrap popovers/tooltips render white-on-white in dark mode because
    .popover .popover-body inherits .body color but keeps its default
    white background. Patch all three layers (arrow, header, body). */
 .popover {
-  background-color: #21252c !important;
-  border-color: #2f343c !important;
+  background-color: var(--aw-raised) !important;
+  border-color: var(--aw-line) !important;
 }
 
 .popover .popover-header {
-  background-color: #1a1d24 !important;
-  border-bottom-color: #2f343c !important;
-  color: #e9ebf0 !important;
+  background-color: var(--aw-surface) !important;
+  border-bottom-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 .popover .popover-body {
-  background-color: #21252c !important;
-  color: #e9ebf0 !important;
+  background-color: var(--aw-raised) !important;
+  color: var(--aw-text) !important;
 }
 
 .popover .arrow::before {
-  border-color: #2f343c !important;
+  border-color: var(--aw-line) !important;
 }
 
 .popover .arrow::after {
-  border-color: #21252c !important;
+  border-color: var(--aw-raised) !important;
 }
 
 .popover.bs-popover-bottom .arrow::after,
 .popover.bs-popover-auto[x-placement^='bottom'] .arrow::after {
-  border-bottom-color: #1a1d24 !important;
+  border-bottom-color: var(--aw-surface) !important;
 }
 
 .tooltip .tooltip-inner {
-  background-color: #2f343c !important;
-  color: #e9ebf0 !important;
+  background-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 .tooltip .arrow::before {
-  border-color: #2f343c !important;
+  border-color: var(--aw-line) !important;
 }
 
 .dropdown-menu .dropdown-item {
-  color: #e9ebf0 !important;
+  color: var(--aw-text) !important;
 }
 
 /* Keep destructive items obviously red even in dark mode. */
@@ -126,13 +151,13 @@ hr {
 }
 
 .dropdown-menu .dropdown-item:hover {
-  background-color: #282c32 !important;
+  background-color: var(--aw-line) !important;
 }
 
 .custom-select, .form-control, select {
-  background-color: #1a1d24 !important;
-  border-color: #282c32 !important;
-  color: #e9ebf0 !important;
+  background-color: var(--aw-surface) !important;
+  border-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 .btn-outline-warning:hover {
@@ -140,35 +165,35 @@ hr {
 }
 
 .row.class:hover {
-  background-color: #282c32 !important;
+  background-color: var(--aw-line) !important;
 }
 
 .btn-outline-secondary:hover {
-  background-color: #ffc107 !important;
-  color: #212529 !important;
+  background-color: var(--aw-fill-strong) !important;
+  color: var(--aw-text) !important;
 }
 
 .modal-content {
-  background-color: #1a1d24 !important;
+  background-color: var(--aw-surface) !important;
 }
 
 .modal-content .modal-header,
 .modal-content .modal-footer {
-  border-color: #282c32 !important;
+  border-color: var(--aw-line) !important;
 }
 
 .vc-compact {
-  background-color: #0f131a !important;
+  background-color: var(--aw-bg) !important;
 }
 
 .input-group-append button {
-  border-color: #282c32 !important;
+  border-color: var(--aw-line) !important;
 }
 
 .input-group-text {
-  border-color: #282c32 !important;
-  background-color: #0f131a !important;
-  color: #e9ebf0 !important;
+  border-color: var(--aw-line) !important;
+  background-color: var(--aw-bg) !important;
+  color: var(--aw-text) !important;
 }
 
 .btn-warning {
@@ -177,12 +202,12 @@ hr {
 
 [class*=table-responsive-] > .table,
 .table {
-  color: #e9ebf0 !important;
+  color: var(--aw-text) !important;
 }
 
 [class*=table-responsive-] > .table *,
 .table * {
-  border-color: #454d55 !important;
+  border-color: var(--aw-line) !important;
 }
 
 [class*=table-responsive-] > .table tr:hover:not(thead tr),
@@ -198,16 +223,16 @@ hr {
 }
 
 .card {
-  /* Slightly lighter than the aw-container background (#1a1d24) so cards
+  /* Slightly lighter than the aw-container background (var(--aw-surface)) so cards
      read as elevated surfaces rather than blending with the page. */
-  background-color: #21252c !important;
-  border-color: #2f343c !important;
+  background-color: var(--aw-raised) !important;
+  border-color: var(--aw-line) !important;
 }
 
 .custom-file-label {
-  background-color: #282c32 !important;
-  border-color: #282c32 !important;
-  color: #e9ebf0 !important;
+  background-color: var(--aw-line) !important;
+  border-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 .card .custom-file {
@@ -215,23 +240,23 @@ hr {
 }
 
 .card .custom-file label:after {
-  border-color: #282c32 !important;
-  background-color: #0f131a !important;
-  color: #e9ebf0 !important;
+  border-color: var(--aw-line) !important;
+  background-color: var(--aw-bg) !important;
+  color: var(--aw-text) !important;
   cursor: pointer;
 }
 
 .field {
-  background-color: #282c32 !important;
-  border-color: #282c32 !important;
+  background-color: var(--aw-line) !important;
+  border-color: var(--aw-line) !important;
 }
 
 .event-list li {
-  border-color: #282c32 !important;
+  border-color: var(--aw-line) !important;
 }
 
 .bucket-row {
-  border-color: #454d55 !important;
+  border-color: var(--aw-line) !important;
 }
 
 .bucket-row:hover {
@@ -240,24 +265,24 @@ hr {
 
 .list-group-item {
   background-color: transparent !important;
-  border-color: #282c32 !important;
-  color: #e9ebf0 !important;
+  border-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
   padding-left: 15px !important;
 }
 
 .vis-panel.vis-left *,
 .vis-time-axis.vis-foreground * {
-  color: #e9ebf0 !important;
+  color: var(--aw-text) !important;
 }
 
 .vis-tooltip {
-  background-color: #282c32 !important;
+  background-color: var(--aw-line) !important;
 }
 
 #visualization *:not([style*="border:"]):not([style*="border-color:"]), svg,
 .nav.nav-tabs,
 .btn-outline-secondary {
-  border-color: #282c32 !important;
+  border-color: var(--aw-line) !important;
 }
 
 svg text {
@@ -288,13 +313,13 @@ svg path[style="fill: rgb(255, 255, 255);"] {
 }
 
 ul.nav li.nav-item a.nav-link.router-link-exact-active:hover {
-  background-color: #282c32 !important;
-  color: #e9ebf0 !important;
+  background-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 ul.nav li.nav-item a.nav-link:hover,
 ul.nav li.nav-item a.nav-link:hover h6 {
-  color: #e9ebf0 !important;
+  color: var(--aw-text) !important;
 }
 
 .nav .nav-item .nav-link h6 {
@@ -307,21 +332,21 @@ div[style="background-color: rgb(238, 238, 238);"] {
 }
 
 div[style="color: rgb(85, 85, 85); font-size: 0.9em;"] {
-  color: #e9ebf0 !important;
+  color: var(--aw-text) !important;
 }
 
 .stopwatch-entry:hover,
 .category-builder-word:hover>* {
-  background-color: #282c32 !important;
+  background-color: var(--aw-line) !important;
 }
 
 .category-builder-word .table td,
 .category-builder-word .table th {
-  border-color: #3d444d;
+  border-color: var(--aw-line);
 }
 
 .bg-light {
-  background-color: #1a1d24 !important;
+  background-color: var(--aw-surface) !important;
 }
 
 [aria-sort="none"] {
@@ -387,45 +412,45 @@ div[style="color: rgb(85, 85, 85); font-size: 0.9em;"] {
 
 /* Timeline toolbar chips + filter popover */
 .timeline-chip {
-  background: #1a1d24 !important;
-  border-color: #282c32 !important;
-  color: #e9ebf0 !important;
+  background: var(--aw-surface) !important;
+  border-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 .timeline-chip--clickable:hover {
-  background: #282c32 !important;
+  background: var(--aw-line) !important;
 }
 
 .timeline-filters-panel {
-  background: #1a1d24 !important;
-  border-color: #282c32 !important;
-  color: #e9ebf0 !important;
+  background: var(--aw-surface) !important;
+  border-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 /* Quick-range chips (InputTimeInterval) */
 .input-time-interval .btn-group .btn-light {
-  background: #1a1d24 !important;
-  border-color: #282c32 !important;
-  color: #e9ebf0 !important;
+  background: var(--aw-surface) !important;
+  border-color: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 .input-time-interval .btn-group input[type='radio']:checked + label {
-  background: #e9ebf0 !important;
-  border-color: #e9ebf0 !important;
-  color: #1a1d24 !important;
+  background: var(--aw-text) !important;
+  border-color: var(--aw-text) !important;
+  color: var(--aw-surface) !important;
 }
 
 /* Buckets: ghost kebab + "unknown" device card */
 .kebab-dropdown > .btn {
   background: transparent !important;
-  color: #adb5bd !important;
+  color: var(--aw-text-muted) !important;
 }
 
 .kebab-dropdown > .btn:hover,
 .kebab-dropdown > .btn:focus,
 .kebab-dropdown.show > .btn {
-  background: #282c32 !important;
-  color: #e9ebf0 !important;
+  background: var(--aw-line) !important;
+  color: var(--aw-text) !important;
 }
 
 .bucket-card--unknown {
@@ -434,32 +459,32 @@ div[style="color: rgb(85, 85, 85); font-size: 0.9em;"] {
 
 /* Settings vertical pill nav */
 .settings-nav .nav-link {
-  color: #c5cad3 !important;
+  color: var(--aw-text-muted) !important;
 }
 
 .settings-nav .nav-link:hover {
-  background-color: #282c32 !important;
+  background-color: var(--aw-line) !important;
 }
 
 .settings-nav .nav-link.active,
 .settings-nav .nav-link.active:hover {
-  background-color: #e9ebf0 !important;
-  color: #0f131a !important;
+  background-color: var(--aw-text) !important;
+  color: var(--aw-bg) !important;
 }
 
 /* Activity filters row */
 .activity-options-row {
-  background-color: #282c32 !important;
+  background-color: var(--aw-line) !important;
 }
 
 /* Activity period button-group */
 .btn-outline-dark {
-  color: #e9ebf0 !important;
-  border-color: #3d444d !important;
+  color: var(--aw-text) !important;
+  border-color: var(--aw-line) !important;
 }
 
 /* Outline buttons need explicit color overrides — the generic
-   `button { color: #e9ebf0 !important }` rule above wipes Bootstrap's
+   `button { color: var(--aw-text) !important }` rule above wipes Bootstrap's
    variant text colors on <button>s, while <label class="btn">s
    (e.g. the file-input "Import" button) escape that rule and keep
    the Bootstrap defaults. Pin every outline-* variant explicitly so
@@ -475,7 +500,7 @@ label.btn-outline-primary:hover,
 .btn-outline-primary:not(:disabled):not(.disabled).active,
 .btn-outline-primary:not(:disabled):not(.disabled):active {
   background-color: #5cb3ff !important;
-  color: #0f131a !important;
+  color: var(--aw-bg) !important;
   border-color: #5cb3ff !important;
 }
 
@@ -497,7 +522,7 @@ label.btn-outline-danger {
 
 .btn-outline-danger:hover {
   background-color: #ff6b6b !important;
-  color: #0f131a !important;
+  color: var(--aw-bg) !important;
   border-color: #ff6b6b !important;
 }
 
@@ -505,7 +530,7 @@ label.btn-outline-danger {
 .btn-outline-dark.active,
 .btn-outline-dark:not(:disabled):not(.disabled).active,
 .btn-outline-dark:not(:disabled):not(.disabled):active {
-  background-color: #e9ebf0 !important;
-  color: #0f131a !important;
-  border-color: #e9ebf0 !important;
+  background-color: var(--aw-text) !important;
+  color: var(--aw-bg) !important;
+  border-color: var(--aw-text) !important;
 }
