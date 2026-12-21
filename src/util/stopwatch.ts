@@ -9,6 +9,8 @@ export interface TimerData {
   tags?: string[];
   /** Id of the ticket the time is logged on. Absent on plain stopwatch entries. */
   ticket?: string;
+  /** Entered or corrected by hand, so idle detection has nothing to add. */
+  manual?: boolean;
 }
 
 const asEventData = (data: TimerData) => data as unknown as IEvent['data'];

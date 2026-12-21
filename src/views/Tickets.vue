@@ -54,7 +54,7 @@ import { useTicketsStore } from '~/stores/tickets';
 import { getClient } from '~/util/awclient';
 import { getRunningTimers, getTicketSeconds, startTimer, stopTimer } from '~/util/stopwatch';
 import { findByTitle, TICKET_STATUSES, Ticket } from '~/util/tickets';
-import { seconds_to_duration } from '~/util/time';
+import { compact_duration } from '~/util/time';
 
 export default {
   name: 'Tickets',
@@ -110,7 +110,7 @@ export default {
         seconds += Math.max(0, (this.now - this.running[0].timestamp.getTime()) / 1000);
       }
       // Minutes are enough here, and an untouched ticket says nothing at all.
-      return seconds < 60 ? '' : seconds_to_duration(seconds).split(' ').slice(0, -1).join(' ');
+      return seconds < 60 ? '' : compact_duration(seconds);
     },
     async refresh() {
       await useSettingsStore().ensureLoaded();

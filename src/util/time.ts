@@ -186,3 +186,9 @@ export function format_time_of_day(date: Date | string, locale?: string | string
     second: '2-digit',
   }).format(d);
 }
+
+/** Hours and minutes. Seconds are noise at the scale of a day, except when there is nothing else. */
+export function compact_duration(seconds: number): string {
+  const text = seconds_to_duration(seconds);
+  return seconds < 60 ? text : text.split(' ').slice(0, -1).join(' ');
+}

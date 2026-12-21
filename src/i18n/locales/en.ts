@@ -69,6 +69,12 @@ export default {
     confirmDelete: 'Delete ticket? Its logged time is kept.',
     failed: 'The change could not be saved. Check that ActivityWatch is running, then try again.',
   },
+  idle: {
+    title: 'Were you working?',
+    help: 'A timer ran while the computer was idle. This time is counted until you remove it.',
+    keep: 'Keep',
+    discard: 'Remove',
+  },
   entries: {
     title: 'Time entries',
     name: 'Ticket',

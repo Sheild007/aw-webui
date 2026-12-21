@@ -19,6 +19,8 @@ div.today
   div.aw-loading.text-muted(v-if="loading") {{ $t('common.loading') }}
 
   template(v-else-if="!failed")
+    aw-idle-review(v-if="host" :host="host")
+
     div.today__totals
       p.today__total
         strong(data-testid="tracked-total") {{ short(trackedSeconds) }}
@@ -67,10 +69,9 @@ import { useServerStore } from '~/stores/server';
 import { useSettingsStore } from '~/stores/settings';
 import { useTicketsStore } from '~/stores/tickets';
 import { entryName } from '~/util/tickets';
-import { fullDesktopQuery } from '~/queries';
 import { getClient } from '~/util/awclient';
 import { getRunningTimers, STOPWATCH_BUCKET } from '~/util/stopwatch';
-import { get_day_period, get_today_with_offset, seconds_to_duration } from '~/util/time';
+import { get_day_period, get_today_with_offset, compact_duration } from '~/util/time';
 import {
   appDisplayName,
   coveredSeconds,
@@ -79,6 +80,7 @@ import {
   timerSpans,
   timerTotals,
 } from '~/util/today';
+import { getUsage } from '~/util/workday';
 
 const REFRESH_MS = 60 * 1000;
 // The idle watcher reports every few seconds, also while the user is away. Ten
@@ -90,11 +92,13 @@ export default {
   name: 'Today',
   components: {
     'aw-day-ribbon': () => import('~/components/DayRibbon.vue'),
+    'aw-idle-review': () => import('~/components/IdleReview.vue'),
     'aw-entry-list': () => import('~/components/EntryList.vue'),
   },
   data() {
     return {
       loading: true,
+      host: '',
       failed: false,
       now: Date.now(),
       timerEvents: [],
@@ -173,12 +177,7 @@ export default {
     this.$root.$off('aw-timers-changed', this.load);
   },
   methods: {
-    short(seconds: number): string {
-      // Seconds are noise at the scale of a day, except when there is nothing else.
-      return seconds < 60
-        ? seconds_to_duration(seconds)
-        : seconds_to_duration(seconds).split(' ').slice(0, -1).join(' ');
-    },
+    short: compact_duration,
     async load() {
       try {
         this.now = Date.now();
@@ -186,13 +185,14 @@ export default {
         const server = useServerStore();
         await Promise.all([buckets.loadBuckets(), server.info ? null : server.getInfo()]);
         const host = server.info?.hostname;
+        this.host = host;
         const reports = buckets
           .bucketsAFK(host)
           .map(id => new Date(buckets.getBucket(id).last_updated).getTime())
           .filter(time => time > 0);
         this.lastReport = reports.length ? Math.max(...reports) : null;
         this.hasBrowserBucket = buckets.bucketsBrowser(host).length > 0;
-        await Promise.all([this.loadTimers(buckets), this.loadActivity(buckets, host)]);
+        await Promise.all([this.loadTimers(buckets), this.loadActivity(host)]);
         this.now = Date.now();
         this.failed = false;
       } catch (error) {
@@ -221,23 +221,11 @@ export default {
       const missing = running.filter(r => !events.some(e => e.id === r.id));
       this.timerEvents = [...events, ...missing];
     },
-    async loadActivity(buckets, host: string) {
-      if (!buckets.available(host).window) return;
-      const query = fullDesktopQuery({
-        ...buckets.desktopBucketIds(host),
-        bid_browsers: buckets.bucketsBrowser(host),
-        filter_afk: true,
-        always_active_pattern: useSettingsStore().always_active_pattern,
-        categories: [],
-        filter_categories: null,
-      });
-      const period = `${new Date(this.period.start).toISOString()}/${new Date(
-        this.period.end
-      ).toISOString()}`;
-      const [result] = await getClient().query([period], query, { name: 'today' });
-      this.activeEvents = result.window.active_events;
-      this.apps = result.window.app_events;
-      this.sites = result.browser.domains;
+    async loadActivity(host: string) {
+      const usage = await getUsage(getClient(), host, [this.period]);
+      this.activeEvents = usage.active;
+      this.apps = usage.apps;
+      this.sites = usage.sites;
     },
   },
 };

@@ -88,6 +88,8 @@ export default {
             tags: [],
             ...this.original?.data,
             running,
+            // A running timer goes on being measured, whatever its start was changed to.
+            manual: !running,
             label: ticket.title,
             ticket: ticket.id,
           },
