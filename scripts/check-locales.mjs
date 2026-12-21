@@ -64,6 +64,8 @@ const ENGLISH_FALLBACK_KEYS = new Set([
   'reports.noProject',
   'reports.activeOnThis',
   'reports.daysMet',
+  'reports.all',
+  'reports.daysWorked',
   'today.timed',
   'today.atComputer',
   'today.byTimer',

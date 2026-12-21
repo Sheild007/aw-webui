@@ -13,6 +13,14 @@ export function dayPeriods(last: string, count: number, startOfDay: string): Spa
   });
 }
 
+/** The seven logical days of the week that contains `date` (YYYY-MM-DD). */
+export function weekPeriods(date: string, startOfDay: string, startOfWeek: string): Span[] {
+  const first = { Saturday: 6, Sunday: 0, Monday: 1 }[startOfWeek] ?? 1;
+  const day = moment(date);
+  const last = day.add(6 - ((day.day() - first + 7) % 7), 'days');
+  return dayPeriods(last.format('YYYY-MM-DD'), 7, startOfDay);
+}
+
 /** Tracked seconds in each of the days. */
 export function secondsPerDay(events: IEvent[], days: Span[], now: number): number[] {
   return days.map(day => coveredSeconds(timerSpans(events, day, now)));

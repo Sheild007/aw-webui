@@ -99,6 +99,8 @@ export default {
     period: 'Period',
     day: 'Day',
     week: 'Week',
+    all: 'All time',
+    daysWorked: 'days worked',
     previous: 'Previous',
     next: 'Next',
     filter: 'Show time for',

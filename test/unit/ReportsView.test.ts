@@ -1,6 +1,7 @@
 import { shallowMount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import Reports from '~/views/Reports.vue';
+import { queryState } from '~/util/reportLink';
 import { useServerStore } from '~/stores/server';
 import { getClient } from '~/util/awclient';
 
@@ -39,6 +40,8 @@ describe('Reports', () => {
       entry(1, '2026-03-09T09:00:00', 6, 'a'),
       entry(2, '2026-03-10T09:00:00', 2, 'b'),
       entry(3, '2026-03-10T13:00:00', 1, 'c'),
+      // Last month: outside every week shown here, but part of the ticket's whole time.
+      entry(4, '2026-02-02T10:00:00', 2, 'a'),
     ];
     client = {
       getBuckets: jest.fn().mockResolvedValue(Object.fromEntries(buckets.map(b => [b.id, b]))),
@@ -58,7 +61,13 @@ describe('Reports', () => {
       req: { defaults: {}, post: jest.fn().mockResolvedValue({ data: [[]] }) },
     };
     (getClient as jest.Mock).mockReturnValue(client);
-    wrapper = shallowMount(Reports, { stubs: { icon: true, 'b-button': true } });
+    wrapper = shallowMount(Reports, {
+      stubs: { icon: true, 'b-button': true },
+      mocks: {
+        $route: { query: {} },
+        $router: { replace: jest.fn().mockResolvedValue(undefined) },
+      },
+    });
     await flushPromises();
     await flushPromises();
   });
@@ -109,5 +118,30 @@ describe('Reports', () => {
     await flushPromises();
     expect(new Date(wrapper.vm.period.start).getDate()).toBe(2);
     expect(wrapper.vm.isCurrent).toBe(false);
+  });
+
+  test('all time for one ticket adds up every entry and counts the days worked', async () => {
+    await wrapper.setData({ filter: 'ticket:a', range: 'all' });
+    await flushPromises();
+    await flushPromises();
+    expect(wrapper.find('[data-testid="tracked-total"]').text()).toBe('8h 0m');
+    expect(wrapper.find('[data-testid="days-worked"]').text()).toBe('2');
+    expect(wrapper.vm.$router.replace).toHaveBeenLastCalledWith({
+      query: { ticket: 'a', range: 'all' },
+    });
+
+    // Without a ticket or project, all time would be everything ever: back to the week.
+    await wrapper.setData({ filter: '' });
+    expect(wrapper.vm.range).toBe('week');
+  });
+
+  test('reads the ticket, project and period from a link', () => {
+    expect(queryState({ ticket: 'a', range: 'all' })).toEqual({ filter: 'ticket:a', range: 'all' });
+    expect(queryState({ project: 'Shop', range: 'day' })).toEqual({
+      filter: 'project:Shop',
+      range: 'day',
+    });
+    expect(queryState({ range: 'all' })).toEqual({ filter: '', range: 'week' });
+    expect(queryState({ range: 'year' })).toEqual({ filter: '', range: 'week' });
   });
 });
