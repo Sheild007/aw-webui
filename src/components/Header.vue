@@ -1,189 +1,166 @@
 <template lang="pug">
-//- Navigation entries are defined once and rendered twice: inline in the
-//- desktop navbar, and in the phone drawer below the lg breakpoint.
+//- Navigation entries are defined once and rendered twice: in the desktop
+//- sidebar, and in the phone drawer below the lg breakpoint.
 mixin navMain
-  // If only a single view (the default) is available
-  b-nav-item(v-if="activityViews && activityViews.length === 1", v-for="view in activityViews", :key="view.name", :to="view.pathUrl")
-    div.px-2.px-lg-1
-      icon(name="calendar-day")
-      | {{ $t('nav.activity') }}
+  b-nav-item(to="/home")
+    icon(name="sun")
+    span {{ $t('nav.today') }}
 
-  // If multiple (or no) activity views are available
-  b-nav-item-dropdown(v-if="!activityViews || activityViews.length !== 1")
-    template(slot="button-content")
-      div.d-inline.px-2.px-lg-1
-        icon(name="calendar-day")
-        | {{ $t('nav.activity') }}
-    b-dropdown-item(v-if="activityViews === null", disabled)
-      span.text-muted {{ $t('nav.loading') }}
-      br
-    b-dropdown-item(v-else-if="activityViews && activityViews.length <= 0", disabled)
-      | {{ $t('nav.noActivityReports') }}
-    b-dropdown-item(v-for="view in activityViews", :key="view.name", :to="view.pathUrl")
-      icon(:name="view.icon")
-      | {{ view.name }}
-    // Combined view of every device (incl. synced and mobile ones)
-    template(v-if="activityViews && activityViews.length > 1")
-      b-dropdown-divider
-      b-dropdown-item(:to="allDevicesPathUrl" data-testid="nav-all-devices")
-        icon(name="layer-group")
-        | {{ $t('activity.allDevices') }}
+  b-nav-item(to="/timeline")
+    icon(name="stream")
+    span {{ $t('nav.timeline') }}
 
-  b-nav-item(to="/timeline" style="font-color: #000;")
-    div.px-2.px-lg-1
-      icon(name="stream")
-      | {{ $t('nav.timeline') }}
+  b-nav-item(v-if="activityViews === null" disabled)
+    icon(name="calendar-day")
+    span {{ $t('nav.loading') }}
+  b-nav-item(v-else-if="activityViews.length === 0" disabled :title="$t('nav.noActivityReports')")
+    icon(name="calendar-day")
+    span {{ $t('nav.activity') }}
+  // A single device needs no device name; several are told apart by theirs.
+  b-nav-item(v-else v-for="view in activityViews" :key="view.name" :to="view.pathUrl")
+    icon(:name="activityViews.length === 1 ? 'calendar-day' : view.icon")
+    span {{ activityViews.length === 1 ? $t('nav.activity') : view.name }}
+  // Combined view of every device (incl. synced and mobile ones)
+  b-nav-item(v-if="activityViews && activityViews.length > 1" :to="allDevicesPathUrl" data-testid="nav-all-devices")
+    icon(name="layer-group")
+    span {{ $t('activity.allDevices') }}
 
   b-nav-item(to="/stopwatch")
-    div.px-2.px-lg-1
-      icon(name="stopwatch")
-      | {{ $t('nav.stopwatch') }}
+    icon(name="stopwatch")
+    span {{ $t('nav.stopwatch') }}
+  b-nav-item(to="/work-report")
+    icon(name="briefcase")
+    span {{ $t('nav.workReport') }}
 
-mixin navTools(desktop)
-  b-nav-item-dropdown
-    template(slot="button-content")
-      div.d-inline.px-2.px-lg-1
-        icon(name="tools")
-        | {{ $t('nav.tools') }}
-    b-dropdown-item(to="/search")
+//- Specialist tools stay one level down so the everyday pages are easy to find.
+mixin navMore(id)
+  li.nav-item
+    button.nav-link.aw-nav-more(
+      type="button"
+      :aria-expanded="moreOpen ? 'true' : 'false'"
+      aria-controls=id
+      data-testid="nav-more"
+      @click="moreOpen = !moreOpen"
+    )
+      icon(name="tools")
+      span {{ $t('common.more') }}
+      icon.aw-nav-more__chevron(name="chevron-right" scale="0.7" :class="{ 'is-open': moreOpen }")
+  ul.aw-nav-group(id=id v-show="moreOpen")
+    b-nav-item(to="/search")
       icon(name="search")
-      | {{ $t('nav.search') }}
-    b-dropdown-item(to="/category-builder" data-testid="nav-category-builder")
+      span {{ $t('nav.search') }}
+    b-nav-item(to="/category-builder" data-testid="nav-category-builder")
       icon(name="tags")
-      | {{ $t('nav.categoryBuilder') }}
-    b-dropdown-item(to="/work-report")
-      icon(name="briefcase")
-      | {{ $t('nav.workReport') }}
-    b-dropdown-item(to="/billing")
+      span {{ $t('nav.categoryBuilder') }}
+    b-nav-item(to="/billing")
       icon(name="dollar-sign")
-      | {{ $t('ui.header.billableHours') }}
-    b-dropdown-item(to="/analysis/activity" v-if="devmode")
-      icon(name="robot")
-      | {{ $t('nav.aiSummary') }}
-    b-dropdown-item(to="/trends" v-if="devmode")
-      icon(name="chart-line")
-      | {{ $t('nav.trends') }}
-    b-dropdown-item(to="/report" v-if="devmode")
-      icon(name="chart-pie")
-      | {{ $t('nav.report') }}
-    b-dropdown-item(to="/alerts" v-if="devmode")
-      icon(name="flag-checkered")
-      | {{ $t('nav.alerts') }}
-    b-dropdown-item(to="/timespiral" v-if="devmode")
-      icon(name="history")
-      | {{ $t('nav.timespiral') }}
-    b-dropdown-item(to="/query")
-      icon(name="code")
-      | {{ $t('nav.query') }}
-    b-dropdown-item(to="/graph" v-if="devmode")
-      icon(name="project-diagram")
-      | {{ $t('nav.graph') }}
-
-  b-nav-item(to="/buckets")
-    div.px-2.px-lg-1
+      span {{ $t('ui.header.billableHours') }}
+    b-nav-item(to="/buckets")
       icon(name="database")
-      | {{ $t('nav.rawData') }}
+      span {{ $t('nav.rawData') }}
+    b-nav-item(to="/query")
+      icon(name="code")
+      span {{ $t('nav.query') }}
+    template(v-if="devmode")
+      b-nav-item(to="/analysis/activity")
+        icon(name="robot")
+        span {{ $t('nav.aiSummary') }}
+      b-nav-item(to="/trends")
+        icon(name="chart-line")
+        span {{ $t('nav.trends') }}
+      b-nav-item(to="/report")
+        icon(name="chart-pie")
+        span {{ $t('nav.report') }}
+      b-nav-item(to="/alerts")
+        icon(name="flag-checkered")
+        span {{ $t('nav.alerts') }}
+      b-nav-item(to="/timespiral")
+        icon(name="history")
+        span {{ $t('nav.timespiral') }}
+      b-nav-item(to="/graph")
+        icon(name="project-diagram")
+        span {{ $t('nav.graph') }}
+
+mixin navEnd
   b-nav-item(to="/settings")
-    div.px-2.px-lg-1
-      icon(name="cog")
-      | {{ $t('nav.settings') }}
-  if desktop
-    +navNativeDropdown
-  else
-    +navNative
+    icon(name="cog")
+    span {{ $t('nav.settings') }}
+  b-nav-item(to="/about")
+    icon(name="question-circle")
+    span {{ $t('nav.about') }}
 
 //- Actions only the Android app can perform. Rendered only after the app's
 //- native bridge reports them, so browsers never show entries they can't run.
-//- Flat entries in the drawer; one dropdown in the desktop navbar, where three
-//- more inline links would run into the absolutely centered brand.
-mixin navNativeDropdown
-  b-nav-item-dropdown(v-if="nativeMenuActions.length" right data-testid="navbar-native-menu")
-    template(slot="button-content")
-      div.d-inline.px-2.px-lg-1
-        icon(name="mobile")
-        | {{ $t('nav.app') }}
-    b-dropdown-item(
-      v-for="action in nativeMenuActions"
-      :key="action.id"
-      href="#"
-      @click.prevent="runNativeAction(action.id)"
-      :data-testid="'navbar-native-' + action.id"
-    )
-      icon(:name="action.icon")
-      | {{ $t(action.label) }}
-
-mixin navNative
+mixin navNative(prefix)
   b-nav-item(
     v-for="action in nativeMenuActions"
     :key="action.id"
     href="#"
     @click.prevent="runNativeAction(action.id)"
-    :data-testid="'nav-native-' + action.id"
+    :data-testid=`'${prefix}-native-' + action.id`
   )
-    div.px-2.px-lg-1
-      icon(:name="action.icon")
-      | {{ $t(action.label) }}
+    icon(:name="action.icon")
+    span {{ $t(action.label) }}
 
-div(:class="{'fixed-top-padding': fixedTopMenu}")
-  b-navbar.aw-navbar(toggleable="lg" :fixed="fixedTopMenu ? 'top' : null")
-    // Brand on mobile
-    b-navbar-nav.d-block.d-lg-none
-      b-navbar-brand(to="/" style="background-color: transparent;")
-        img.aligh-middle(src="/logo.png" style="height: 1.5em;")
-        span.ml-2.align-middle(style="font-size: 1em; color: #000;") {{ $t('app.name') }}
-        b-badge.ml-2.align-middle(v-if="researchEdition" variant="info" data-testid="research-edition-badge") {{ $t('app.researchEdition') }}
+mixin brand
+  img(src="/logo.png" alt="")
+  span {{ $t('app.name') }}
+  b-badge.ml-2(v-if="researchEdition" variant="info" data-testid="research-edition-badge") {{ $t('app.researchEdition') }}
 
-    // Phone/tablet: the bell sits beside the drawer toggle, not inside the drawer
-    notice-bell.ml-auto.d-lg-none
-
+header.aw-header
+  // Phone/tablet: a bar with the drawer toggle
+  b-navbar.aw-navbar.d-lg-none(fixed="top")
+    b-navbar-brand.aw-brand(to="/")
+      +brand
+    // The bell sits beside the drawer toggle, not inside the drawer
+    notice-bell.ml-auto
     // Opens the drawer (b-sidebar listens to the same toggle event as b-collapse)
-    b-navbar-toggle(target="nav-drawer" data-testid="nav-drawer-toggle")
+    b-navbar-toggle.d-block(target="nav-drawer" data-testid="nav-drawer-toggle")
 
-    // Desktop: inline navigation. Never toggled open below lg; phones use the drawer.
-    b-collapse#nav-collapse(is-nav)
-      b-navbar-nav
+  // Desktop: always-visible sidebar. Phones use the drawer.
+  nav#nav-collapse.aw-sidebar.d-none.d-lg-flex(:aria-label="$t('nav.main')")
+    div.aw-sidebar__top
+      b-navbar-brand.aw-brand(to="/")
+        +brand
+      notice-bell.ml-auto
+    aw-running-timer.aw-sidebar__timer
+    ul.aw-nav
+      +navMain
+      +navMore('nav-more-sidebar')
+    ul.aw-nav.aw-nav--end
+      li.aw-nav-native(v-if="nativeMenuActions.length" data-testid="navbar-native-menu")
+        ul.aw-nav
+          +navNative('navbar')
+      +navEnd
+
+  // Phone/tablet: modal side drawer. Closes on route change, Escape and
+  // backdrop tap; traps focus while open and returns it to the toggle.
+  b-sidebar#nav-drawer.aw-nav-drawer(
+    v-model="drawerOpen"
+    :title="$t('app.name')"
+    backdrop
+    lazy
+    shadow
+    width="min(85vw, 320px)"
+    data-testid="nav-drawer"
+  )
+    div.px-3
+      aw-running-timer.mb-3
+      ul.aw-nav
         +navMain
-
-      // Brand on large screens (centered)
-      b-navbar-nav.abs-center.d-none.d-lg-block
-        b-navbar-brand(to="/" style="background-color: transparent;")
-          img.ml-0.aligh-middle(src="/logo.png" style="height: 1.5em;")
-          span.ml-2.align-middle(style="font-size: 1.0em; color: #000;") {{ $t('app.name') }}
-          b-badge.ml-2.align-middle(v-if="researchEdition" variant="info" data-testid="research-edition-badge") {{ $t('app.researchEdition') }}
-
-      b-navbar-nav.ml-auto
-        +navTools(true)
-        notice-bell
-
-    // Phone/tablet: modal side drawer. Closes on route change, Escape and
-    // backdrop tap; traps focus while open and returns it to the toggle.
-    b-sidebar#nav-drawer.aw-nav-drawer(
-      v-model="drawerOpen"
-      :title="$t('app.name')"
-      backdrop
-      lazy
-      shadow
-      width="min(85vw, 320px)"
-      bg-variant="white"
-      data-testid="nav-drawer"
-    )
-      b-navbar-nav.px-2
-        +navMain
-        +navTools
+        +navMore('nav-more-drawer')
+        +navEnd
+        +navNative('nav')
 </template>
-
-<style lang="scss" scoped>
-.fixed-top-padding {
-  padding-bottom: var(--aw-navbar-height);
-}
-</style>
 
 <script lang="ts">
 // only import the icons you use to reduce bundle size
+import 'vue-awesome/icons/sun';
+import 'vue-awesome/icons/chevron-right';
+import 'vue-awesome/icons/question-circle';
 import 'vue-awesome/icons/calendar-day';
 import 'vue-awesome/icons/briefcase';
 import 'vue-awesome/icons/dollar-sign';
-import 'vue-awesome/icons/calendar-week';
 import 'vue-awesome/icons/stream';
 import 'vue-awesome/icons/database';
 import 'vue-awesome/icons/search';
@@ -198,7 +175,6 @@ import 'vue-awesome/icons/cog';
 import 'vue-awesome/icons/tools';
 import 'vue-awesome/icons/history';
 import 'vue-awesome/icons/project-diagram';
-import 'vue-awesome/icons/ellipsis-h';
 import 'vue-awesome/icons/mobile';
 import 'vue-awesome/icons/desktop';
 import 'vue-awesome/icons/layer-group';
@@ -215,18 +191,30 @@ import { IBucket } from '~/util/interfaces';
 import { ALL_DEVICES, formatHostParam } from '~/util/multidevice';
 import { connectNativeBridge, NATIVE_MENU_ACTIONS, NativeBridge } from '~/util/nativeBridge';
 
+// Pages listed under "More". Opening one directly must reveal where it lives.
+const MORE_PATHS = [
+  '/search',
+  '/category-builder',
+  '/billing',
+  '/buckets',
+  '/query',
+  '/analysis',
+  '/trends',
+  '/report',
+  '/alerts',
+  '/timespiral',
+  '/graph',
+];
+
 export default {
   name: 'Header',
   data() {
     return {
       activityViews: null,
-      // Sticky on every platform: tall pages (the timeline, a long activity
-      // view) otherwise scroll the navigation out of reach.
-      // See https://github.com/ActivityWatch/aw-webui/issues/299
-      fixedTopMenu: true,
       researchEdition: typeof AW_RESEARCH_EDITION !== 'undefined' && AW_RESEARCH_EDITION,
       allDevicesPathUrl: `/activity/${ALL_DEVICES}`,
       drawerOpen: false,
+      moreOpen: false,
       desktopQuery: null,
       nativeBridge: null as NativeBridge | null,
       nativeActions: [] as string[],
@@ -239,6 +227,12 @@ export default {
     },
   },
   watch: {
+    '$route.path': {
+      immediate: true,
+      handler(path?: string) {
+        if (MORE_PATHS.some(p => path === p || path?.startsWith(p + '/'))) this.moreOpen = true;
+      },
+    },
     drawerOpen(isOpen: boolean) {
       // Lets Android Back dismiss the drawer before leaving the page.
       this.nativeBridge?.reportMenu(isOpen);
@@ -328,51 +322,142 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@import '../style/globals';
-
 .aw-navbar {
-  background-color: white;
-  border: solid $lightBorderColor;
-  border-width: 0 0 1px 0;
+  background-color: var(--aw-sidebar);
+  border-bottom: 1px solid var(--aw-line);
+  height: var(--aw-navbar-height);
 }
 
-.nav-item {
-  align-items: center;
+.aw-sidebar {
+  background-color: var(--aw-sidebar);
+  border-inline-end: 1px solid var(--aw-line);
+  bottom: 0;
+  flex-direction: column;
+  inset-inline-start: 0;
+  overflow-y: auto;
+  padding: 0.75rem;
+  position: fixed;
+  top: 0;
+  width: var(--aw-sidebar-width);
+  z-index: 1030; // Bootstrap's $zindex-fixed: under modals and popovers
+}
 
-  margin-left: 0.2em;
-  margin-right: 0.2em;
-  border-radius: 0.5em;
+.aw-sidebar__top {
+  align-items: center;
+  display: flex;
+}
+
+.aw-sidebar__timer {
+  margin: 0.5rem 0 1rem;
+}
+
+.aw-brand {
+  align-items: center;
+  color: var(--aw-text);
+  display: flex;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+
+  img {
+    height: 1.4rem;
+    margin-inline-end: 0.55rem;
+  }
+}
+
+.aw-nav,
+.aw-nav-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.aw-nav--end {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.aw-nav-group {
+  padding-inline-start: 0.9rem;
+}
+
+.aw-header ::v-deep .nav-link {
+  align-items: center;
+  border-radius: var(--aw-radius-sm);
+  color: var(--aw-text);
+  display: flex;
+  font-size: 0.925rem;
+  padding: 0.42rem 0.6rem;
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > .fa-icon:first-child {
+    color: var(--aw-text-muted);
+    flex: none;
+    margin: 0;
+    margin-inline-end: 0.65rem;
+    width: 1.1rem;
+  }
 
   &:hover {
-    background-color: #ddd;
+    background-color: var(--aw-fill);
+  }
+
+  &:active {
+    background-color: var(--aw-fill-strong);
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--aw-accent);
+    outline: 0;
+  }
+
+  &.router-link-active {
+    background-color: var(--aw-accent-soft);
+    font-weight: 600;
+
+    > .fa-icon:first-child {
+      color: var(--aw-accent);
+    }
+  }
+
+  &.disabled {
+    color: var(--aw-text-muted);
+  }
+}
+
+.aw-nav-more {
+  background: none;
+  border: 0;
+  text-align: start;
+  width: 100%;
+}
+
+.aw-nav-more__chevron {
+  color: var(--aw-text-muted);
+  margin-inline-start: auto;
+  transition: transform 220ms var(--aw-ease);
+
+  &.is-open {
+    transform: rotate(90deg);
   }
 }
 
 .aw-nav-drawer ::v-deep {
-  .nav-link,
-  .dropdown-item {
-    display: flex;
-    align-items: center;
-    min-height: 48px;
+  .b-sidebar {
+    background-color: var(--aw-sidebar) !important;
+    color: var(--aw-text) !important;
   }
 
-  .nav-item {
-    margin-left: 0;
-    margin-right: 0;
-  }
-}
-
-.abs-center {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-}
-</style>
-
-<style lang="scss">
-.nav-item {
+  // Finger-sized rows
   .nav-link {
-    color: #555 !important;
+    min-height: 46px;
   }
 }
 </style>

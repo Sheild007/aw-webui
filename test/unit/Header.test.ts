@@ -168,6 +168,28 @@ describe('Header phone navigation drawer', () => {
     }
   });
 
+  test('opening a specialist page reveals it under More', async () => {
+    const page = { render: h => h('div') };
+    const router = new VueRouter({
+      routes: [
+        { path: '/', component: page },
+        { path: '/buckets/:id?', component: page },
+      ],
+    });
+    // The hash outlives each test's router, so start from a known page.
+    if (router.currentRoute.path !== '/') await router.push('/');
+    const wrapper = mountFullHeader(router);
+    await flushPromises();
+    const more = wrapper.find('#nav-collapse [data-testid="nav-more"]');
+    expect(more.attributes('aria-expanded')).toBe('false');
+
+    await router.push('/buckets/some-bucket');
+    await flushPromises();
+    expect(more.attributes('aria-expanded')).toBe('true');
+    wrapper.destroy();
+    await router.push('/');
+  });
+
   test('navigating to another page closes the drawer', async () => {
     const router = new VueRouter({
       routes: [
@@ -361,7 +383,7 @@ describe('Header native Android actions', () => {
     // No inline native links next to the centered brand.
     expect(navbar.findAll('[data-testid^="nav-native-"]')).toHaveLength(0);
 
-    await menu.find('[data-testid="navbar-native-open-in-browser"]').trigger('click');
+    await menu.find('[data-testid="navbar-native-open-in-browser"] a').trigger('click');
     await flushPromises();
     expect(bridge.sent).toContainEqual({ type: 'action', action: 'open-in-browser' });
     wrapper.destroy();

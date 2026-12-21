@@ -2,8 +2,8 @@
 div#wrapper(v-if="loaded")
   aw-header
 
-  div.aw-content(:class="{'container': !fullContainer, 'container-fluid': fullContainer}" :style="contentStyle").px-0.px-md-2
-    div.aw-container.my-sm-3.mb-3.p-3
+  div.aw-content(:class="{'container': !fullContainer, 'container-fluid': fullContainer}" :style="contentStyle")
+    main.aw-main
       error-boundary
         user-satisfaction-poll
         router-view
@@ -123,3 +123,18 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+#wrapper {
+  padding-inline-start: var(--aw-sidebar-width);
+  padding-top: var(--aw-navbar-height);
+}
+
+.aw-main {
+  padding: 1.75rem 0.75rem 2.5rem;
+
+  @media (max-width: 991px) {
+    padding: 1.25rem 0 2rem;
+  }
+}
+</style>

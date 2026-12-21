@@ -50,23 +50,6 @@ hr {
   border-color: var(--aw-line) !important;
 }
 
-.aw-navbar {
-  background-color: var(--aw-surface) !important;
-  border-color: var(--aw-line) !important;
-}
-
-.nav-item a.nav-link {
-  color: var(--aw-text) !important;
-}
-
-.nav-item:hover {
-  background-color: var(--aw-line) !important;
-}
-
-.navbar-brand span {
-  color: var(--aw-text) !important;
-}
-
 .navbar-toggler-icon {
   filter: invert(1);
 }
@@ -79,19 +62,6 @@ hr {
 
 .dropdown-menu .dropdown-divider {
   border-top-color: var(--aw-line) !important;
-}
-
-/* Phone navigation drawer: b-sidebar renders .bg-white/.text-dark, which
-   would leave the light nav-link color above on a white panel. */
-.aw-nav-drawer .b-sidebar {
-  background-color: var(--aw-surface) !important;
-  border-color: var(--aw-line) !important;
-  color: var(--aw-text) !important;
-}
-
-.aw-nav-drawer .b-sidebar-header,
-.aw-nav-drawer .b-sidebar-header .close {
-  color: var(--aw-text) !important;
 }
 
 /* Bootstrap popovers/tooltips render white-on-white in dark mode because

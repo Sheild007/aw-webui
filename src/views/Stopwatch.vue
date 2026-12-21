@@ -136,11 +136,19 @@ export default {
     await this.$aw.ensureBucket(this.bucket_id, 'general.stopwatch', 'unknown');
 
     await this.getEvents();
+    // The sidebar timer can start or stop an entry while this list is open.
+    this.$root.$on('aw-timers-changed', this.reload);
   },
   beforeDestroy: function () {
+    this.$root.$off('aw-timers-changed', this.reload);
     clearInterval(this.clockInterval);
   },
   methods: {
+    reload(source?: unknown) {
+      // This list has already refreshed itself after its own changes.
+      if (source !== this) return this.getEvents();
+    },
+
     startTimer: async function (label, tags = parseTags(this.tags)) {
       // Old events may carry comma-separated text or an unsupported shape.
       // Normalize only the new timer; never rewrite the historical event.
@@ -155,6 +163,7 @@ export default {
       };
       await this.$aw.heartbeat(this.bucket_id, 1, event);
       await this.getEvents();
+      this.$root.$emit('aw-timers-changed', this);
     },
 
     updateTimer: async function (new_event) {
@@ -167,11 +176,13 @@ export default {
         console.error(':(');
       }
       await this.getEvents();
+      this.$root.$emit('aw-timers-changed', this);
     },
 
     removeTimer: async function (event) {
       this.events = _.filter(this.events, e => e.id != event.id);
       await this.getEvents();
+      this.$root.$emit('aw-timers-changed', this);
     },
 
     getEvents: async function (

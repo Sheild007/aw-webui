@@ -2,10 +2,16 @@
 @import "tokens";
 
 :root {
-  // Height of the fixed navbar. Anything that positions itself against the
-  // top of the viewport (the padding that reserves the navbar's space in
-  // Header.vue, the sticky settings sidebar) offsets by this.
+  // Space taken by the fixed navigation: a bar on phones, a sidebar from
+  // Bootstrap's lg breakpoint. Anything that positions itself against the
+  // viewport (App.vue's padding, the sticky settings menu) offsets by these.
   --aw-navbar-height: 3.5rem;
+  --aw-sidebar-width: 0rem;
+
+  @media (min-width: 992px) {
+    --aw-navbar-height: 0rem;
+    --aw-sidebar-width: 15.5rem;
+  }
 }
 
 html,

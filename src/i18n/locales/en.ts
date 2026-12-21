@@ -4,6 +4,9 @@ export default {
     researchEdition: 'Research Edition',
   },
   nav: {
+    main: 'Main',
+    today: 'Today',
+    about: 'About',
     activity: 'Activity',
     loading: 'Loading...',
     noActivityReports:
@@ -784,6 +787,12 @@ export default {
       pickField: 'Pick a field to see results.',
       customField: 'Custom field…',
       loadError: 'Failed to load events for the selected watcher.',
+    },
+    runningTimer: {
+      title: 'Timer',
+      placeholder: 'What are you working on?',
+      stop: 'Stop timer',
+      failed: 'The timer could not be saved. Check that ActivityWatch is running, then try again.',
     },
     stopwatchEntry: {
       runningFor: 'Running for',

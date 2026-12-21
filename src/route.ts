@@ -37,6 +37,7 @@ const router = new VueRouter({
       },
     },
     { path: '/home', component: Home },
+    { path: '/about', component: Home },
     {
       path: '/activity/:host/:periodLength?/:date?',
       component: Activity,
