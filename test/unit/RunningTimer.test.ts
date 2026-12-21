@@ -1,90 +1,93 @@
 import { shallowMount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import RunningTimer from '~/components/RunningTimer.vue';
 import { getClient } from '~/util/awclient';
-import { formatElapsed, getRunningTimer, STOPWATCH_BUCKET } from '~/util/stopwatch';
+import { formatElapsed } from '~/util/stopwatch';
+import { createFakeServer } from './fakeServer';
 
 jest.mock('~/util/awclient', () => ({ getClient: jest.fn() }));
 
 const flushPromises = () => new Promise(resolve => setTimeout(resolve));
-const event = (id, timestamp, label) => ({
-  id,
+const running = (timestamp, label) => ({
   timestamp,
-  duration: 0,
   data: { running: true, label, tags: ['work'] },
 });
 
-function mockClient(running = []) {
-  const client = {
-    req: { post: jest.fn().mockResolvedValue({ data: [running] }) },
-    ensureBucket: jest.fn().mockResolvedValue(undefined),
-    heartbeat: jest.fn().mockResolvedValue(undefined),
-    replaceEvent: jest.fn().mockResolvedValue(undefined),
-  };
-  (getClient as jest.Mock).mockReturnValue(client);
-  return client;
+function serve(options = {}): any {
+  const server = createFakeServer(options);
+  (getClient as jest.Mock).mockReturnValue(server);
+  return server;
 }
-
-const mountTimer = () => shallowMount(RunningTimer, { stubs: { icon: true } });
 
 describe('RunningTimer', () => {
   let wrapper;
-  afterEach(() => wrapper?.destroy());
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    wrapper?.destroy();
+    jest.restoreAllMocks();
+  });
+
+  async function mountTimer() {
+    wrapper = shallowMount(RunningTimer, { stubs: { icon: true } });
+    await flushPromises();
+  }
+
+  async function start(text: string) {
+    await wrapper.find('input').setValue(text);
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    await flushPromises();
+  }
 
   test('shows the most recently started of several running timers', async () => {
-    const client = mockClient([
-      event(1, '2026-01-01T09:00:00Z', 'Old'),
-      event(2, '2026-01-02T09:00:00Z', 'New'),
-    ]);
-    expect((await getRunningTimer(client as any)).data.label).toBe('New');
-    wrapper = mountTimer();
-    await flushPromises();
+    serve({
+      events: [running('2026-01-01T09:00:00Z', 'Old'), running('2026-01-02T09:00:00Z', 'New')],
+    });
+    await mountTimer();
     expect(wrapper.find('.running-timer__label').text()).toBe('New');
   });
 
-  test('starts a trimmed label and tells open timer lists', async () => {
-    const client = mockClient();
-    wrapper = mountTimer();
+  test('new work becomes a ticket in progress, and open lists are told', async () => {
+    const server = serve();
+    await mountTimer();
     const changed = jest.fn();
     wrapper.vm.$root.$on('aw-timers-changed', changed);
-    await wrapper.find('input').setValue('  Write report ');
-    await wrapper.find('form').trigger('submit');
-    await flushPromises();
-    expect(client.ensureBucket).toHaveBeenCalledWith(
-      STOPWATCH_BUCKET,
-      'general.stopwatch',
-      'unknown'
-    );
-    expect(client.heartbeat.mock.calls[0][2].data).toEqual({
-      running: true,
-      label: 'Write report',
-      tags: [],
-    });
+    await start('  Write report ');
+    const [ticket] = server.store.settings.tickets;
+    expect(ticket).toMatchObject({ title: 'Write report', status: 'doing' });
+    expect(server.store.events[0].data).toMatchObject({ ticket: ticket.id, running: true });
     expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  test('a known title continues its ticket, reopening it when done', async () => {
+    const done = { id: 'a', title: 'Report', project: 'P', notes: '', status: 'done', created: '' };
+    const server = serve({ settings: { tickets: [done] } });
+    await mountTimer();
+    await start('report');
+    expect(server.store.settings.tickets).toEqual([{ ...done, status: 'doing' }]);
+    expect(server.store.events[0].data.ticket).toBe('a');
   });
 
   test('stopping keeps the entry and its tags, and records the elapsed time', async () => {
     const started = new Date(Date.now() - 90 * 1000).toISOString();
-    const client = mockClient([event(7, started, 'Report')]);
-    wrapper = mountTimer();
-    await flushPromises();
+    const server = serve({ events: [running(started, 'Report')] });
+    await mountTimer();
     await wrapper.find('button').trigger('click');
     await flushPromises();
-    const saved = client.replaceEvent.mock.calls[0][1];
-    expect(saved).toMatchObject({
-      id: 7,
-      data: { running: false, label: 'Report', tags: ['work'] },
-    });
+    const [saved] = server.store.events;
+    expect(saved.data).toEqual({ running: false, label: 'Report', tags: ['work'] });
     expect(saved.duration).toBeGreaterThanOrEqual(90);
     expect(saved.duration).toBeLessThan(95);
   });
 
   test('a failed start keeps what was typed and says so', async () => {
-    const client = mockClient();
-    client.heartbeat.mockRejectedValue(new Error('offline'));
-    wrapper = mountTimer();
-    await wrapper.find('input').setValue('Report');
-    await wrapper.find('form').trigger('submit');
-    await flushPromises();
+    const server = serve();
+    server.insertEvent.mockRejectedValue(new Error('offline'));
+    await mountTimer();
+    await start('Report');
     expect(wrapper.find('[role="alert"]').exists()).toBe(true);
     expect(wrapper.find('input').element.value).toBe('Report');
   });

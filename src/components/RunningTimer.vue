@@ -7,7 +7,9 @@ section.running-timer(:class="{ 'is-running': timer }" :aria-label="$t('ui.runni
     button.running-timer__button(type="button" :disabled="busy" :aria-label="$t('ui.runningTimer.stop')" :title="$t('ui.stopwatchEntry.stop')" @click="stop")
       icon(name="stop" scale="0.8")
   form.running-timer__form(v-else @submit.prevent="start")
-    input.running-timer__input(v-model="draft" type="text" :placeholder="$t('ui.runningTimer.placeholder')" :aria-label="$t('ui.runningTimer.placeholder')")
+    input.running-timer__input(v-model="draft" type="text" :list="listId" :placeholder="$t('ui.runningTimer.placeholder')" :aria-label="$t('ui.runningTimer.placeholder')")
+    datalist(:id="listId")
+      option(v-for="ticket in openTickets" :key="ticket.id" :value="ticket.title")
     button.running-timer__button(type="submit" :disabled="busy || !draft.trim()" :aria-label="$t('stopwatch.start')" :title="$t('stopwatch.start')")
       icon(name="play" scale="0.8")
   p.running-timer__error(v-if="failed" role="alert") {{ $t('ui.runningTimer.failed') }}
@@ -17,7 +19,9 @@ section.running-timer(:class="{ 'is-running': timer }" :aria-label="$t('ui.runni
 import 'vue-awesome/icons/play';
 import 'vue-awesome/icons/stop';
 import { getClient } from '~/util/awclient';
-import { formatElapsed, getRunningTimer, startTimer, stopTimer } from '~/util/stopwatch';
+import { formatElapsed, getRunningTimers, startTimer, stopTimer } from '~/util/stopwatch';
+import { useTicketsStore } from '~/stores/tickets';
+import { entryName } from '~/util/tickets';
 
 // Timers can also change from another tab or device; half a minute of lag is
 // unnoticeable there, while changes in this tab arrive through the root event.
@@ -29,8 +33,17 @@ export default {
     return { timer: null, draft: '', now: Date.now(), busy: false, failed: false };
   },
   computed: {
+    // Rendered in both the sidebar and the drawer, and ids must be unique.
+    listId(): string {
+      return `running-timer-tickets-${this._uid}`;
+    },
+    openTickets() {
+      return useTicketsStore().tickets.filter(t => t.status !== 'done');
+    },
     label(): string {
-      return this.timer.data.label || this.$t('ui.stopwatchEntry.noLabel');
+      return (
+        entryName(this.timer, useTicketsStore().tickets) || this.$t('ui.stopwatchEntry.noLabel')
+      );
     },
     elapsed(): string {
       return formatElapsed((this.now - this.timer.timestamp.getTime()) / 1000);
@@ -50,7 +63,7 @@ export default {
   methods: {
     async refresh() {
       try {
-        this.timer = await getRunningTimer(getClient());
+        this.timer = (await getRunningTimers(getClient()))[0] || null;
         this.now = Date.now();
       } catch {
         // Expected before the first timer: the bucket does not exist yet. Other
@@ -60,7 +73,11 @@ export default {
     start() {
       const label = this.draft.trim();
       return this.change(async () => {
-        await startTimer(getClient(), label);
+        // Every timer gets a ticket, so new work does not have to be filed first.
+        const tickets = useTicketsStore();
+        const ticket = await tickets.add(label, '', 'doing');
+        if (ticket.status !== 'doing') await tickets.edit(ticket.id, { status: 'doing' });
+        await startTimer(getClient(), { label: ticket.title, ticket: ticket.id });
         this.draft = '';
       });
     },

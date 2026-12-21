@@ -41,7 +41,12 @@ export function eventSpans(events: IEvent[], period: Span): (Span & { event: IEv
 }
 
 /** Stopwatch events as labelled spans. A running timer has no stored duration, so it ends now. */
-export function timerSpans(events: IEvent[], period: Span, now: number): TimerSpan[] {
+export function timerSpans(
+  events: IEvent[],
+  period: Span,
+  now: number,
+  nameOf = (event: IEvent) => String(event.data.label || '')
+): TimerSpan[] {
   const upToNow = events.map(e =>
     e.data.running ? { ...e, duration: (now - new Date(e.timestamp).getTime()) / 1000 } : e
   );
@@ -49,7 +54,7 @@ export function timerSpans(events: IEvent[], period: Span, now: number): TimerSp
     .map(({ event, start, end }) => ({
       start,
       end,
-      label: String(event.data.label || ''),
+      label: nameOf(event),
       running: !!event.data.running,
     }))
     .sort((a, b) => a.start - b.start);

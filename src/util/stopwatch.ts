@@ -1,4 +1,4 @@
-import { AWClient, IEvent } from 'aw-client';
+import type { AWClient, IEvent } from 'aw-client';
 
 export const STOPWATCH_BUCKET = 'aw-stopwatch';
 
@@ -7,44 +7,80 @@ export interface TimerData {
   running: boolean;
   label: string;
   tags?: string[];
+  /** Id of the ticket the time is logged on. Absent on plain stopwatch entries. */
+  ticket?: string;
 }
 
 const asEventData = (data: TimerData) => data as unknown as IEvent['data'];
+const timerData = (event: IEvent) => event.data as unknown as TimerData;
 
-type Client = Pick<AWClient, 'req' | 'ensureBucket' | 'heartbeat' | 'replaceEvent'>;
+// Same bounds as Stopwatch.vue: older Rust servers reject wider timestamps.
+const ALL_TIME = '1677-09-22T00:00:00Z/2262-04-11T00:00:00Z';
 
-/** The most recently started running timer, or null when nothing is running. */
-export async function getRunningTimer(client: Client): Promise<IEvent | null> {
-  // Filter on the server: a timer left running for weeks is not among the newest events.
-  const query = `events = query_bucket(${JSON.stringify(STOPWATCH_BUCKET)});
-    RETURN = limit_events(sort_by_timestamp(filter_keyvals(events, "running", [true])), 100);`;
-  // Same bounds as Stopwatch.vue: older Rust servers reject wider timestamps.
+async function queryStopwatch(client: AWClient, transform: string): Promise<IEvent[]> {
   const response = await client.req.post('/0/query/', {
-    timeperiods: ['1677-09-22T00:00:00Z/2262-04-11T00:00:00Z'],
-    query: [query],
+    timeperiods: [ALL_TIME],
+    query: [`events = query_bucket(${JSON.stringify(STOPWATCH_BUCKET)}); RETURN = ${transform};`],
   });
-  const events: IEvent[] = response.data[0];
-  if (!events.length) return null;
-  const latest = events.reduce((a, b) =>
-    new Date(b.timestamp).getTime() > new Date(a.timestamp).getTime() ? b : a
+  return response.data[0].map(e => ({ ...e, timestamp: new Date(e.timestamp) }));
+}
+
+/** Running timers, newest first. */
+export async function getRunningTimers(client: AWClient): Promise<IEvent[]> {
+  // Filter on the server: a timer left running for weeks is not among the newest events.
+  const events = await queryStopwatch(
+    client,
+    'limit_events(filter_keyvals(events, "running", [true]), 100)'
   );
-  return { ...latest, timestamp: new Date(latest.timestamp) };
+  return events.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
 }
 
-export async function startTimer(client: Client, label: string): Promise<void> {
+/** Finished seconds per ticket id, over all time. */
+export async function getTicketSeconds(client: AWClient): Promise<Record<string, number>> {
+  const events = await queryStopwatch(client, 'merge_events_by_keys(events, ["ticket"])');
+  return Object.fromEntries(events.map(e => [String(e.data.ticket), e.duration]));
+}
+
+/** Starts a timer. Work happens on one thing at a time, so whatever was running stops. */
+export async function startTimer(
+  client: AWClient,
+  timer: Pick<TimerData, 'label' | 'ticket' | 'tags'>
+): Promise<void> {
   await client.ensureBucket(STOPWATCH_BUCKET, 'general.stopwatch', 'unknown');
-  await client.heartbeat(STOPWATCH_BUCKET, 1, {
-    timestamp: new Date(),
-    data: asEventData({ running: true, label, tags: [] }),
+  const now = new Date();
+  for (const running of await getRunningTimers(client)) await stopTimer(client, running, now);
+  // Not a heartbeat: that would merge with an identical entry ending just now.
+  await client.insertEvent(STOPWATCH_BUCKET, {
+    timestamp: now,
+    duration: 0,
+    data: asEventData({ tags: [], ...timer, running: true }),
   });
 }
 
-export async function stopTimer(client: Client, event: IEvent, now = new Date()): Promise<void> {
+export async function stopTimer(client: AWClient, event: IEvent, now = new Date()): Promise<void> {
   await client.replaceEvent(STOPWATCH_BUCKET, {
     ...event,
-    duration: (now.getTime() - new Date(event.timestamp).getTime()) / 1000,
-    data: asEventData({ ...(event.data as unknown as TimerData), running: false }),
+    duration: Math.max(0, (now.getTime() - new Date(event.timestamp).getTime()) / 1000),
+    data: asEventData({ ...timerData(event), running: false }),
   });
+}
+
+/** Saves a manual or edited entry. Without an id it is added. */
+export async function saveEntry(
+  client: AWClient,
+  entry: { id?: number; start: Date; end: Date | null; data: TimerData }
+): Promise<void> {
+  const event: IEvent = {
+    timestamp: entry.start,
+    duration: entry.end ? (entry.end.getTime() - entry.start.getTime()) / 1000 : 0,
+    data: asEventData(entry.data),
+  };
+  if (entry.id !== undefined) {
+    await client.replaceEvent(STOPWATCH_BUCKET, { ...event, id: entry.id });
+  } else {
+    await client.ensureBucket(STOPWATCH_BUCKET, 'general.stopwatch', 'unknown');
+    await client.insertEvent(STOPWATCH_BUCKET, event);
+  }
 }
 
 /** Clock-style elapsed time, e.g. 0:42:10. */

@@ -2,6 +2,7 @@ import Vue from 'vue';
 import VueRouter from 'vue-router';
 
 const Today = () => import('./views/Today.vue');
+const Tickets = () => import('./views/Tickets.vue');
 const Home = () => import('./views/Home.vue');
 
 // Activity views for desktop
@@ -38,6 +39,7 @@ const router = new VueRouter({
       },
     },
     { path: '/home', component: Today },
+    { path: '/tickets', component: Tickets },
     { path: '/about', component: Home },
     {
       path: '/activity/:host/:periodLength?/:date?',

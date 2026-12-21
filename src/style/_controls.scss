@@ -36,6 +36,20 @@ hr {
   border-radius: var(--aw-radius-sm);
 }
 
+.btn-light {
+  background-color: var(--aw-fill);
+  border-color: transparent;
+  color: var(--aw-text);
+
+  &:hover,
+  &:focus,
+  &:not(:disabled):not(.disabled):active {
+    background-color: var(--aw-fill-strong);
+    border-color: transparent;
+    color: var(--aw-text);
+  }
+}
+
 .btn-primary,
 .btn-primary:disabled {
   background-color: var(--aw-accent);

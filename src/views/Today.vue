@@ -33,7 +33,7 @@ div.today
       section
         div.today__heading
           h2 {{ $t('today.byTimer') }}
-          router-link(to="/stopwatch") {{ $t('today.editTimers') }}
+          router-link(to="/tickets") {{ $t('today.allTickets') }}
         ul.today__list(v-if="totals.length")
           li(v-for="row in totals" :key="row.label")
             i.today__swatch(:style="{ backgroundColor: row.color }")
@@ -55,6 +55,8 @@ div.today
           | {{ $t('today.noExtension') }}
           |  #[a(href="https://docs.activitywatch.net/en/latest/watchers.html#web-browsers" target="_blank" rel="noopener") {{ $t('today.getExtension') }}]
         p.today__empty(v-else) {{ $t('today.noUsage') }}
+
+    aw-entry-list.today__entries(:events="timerEvents" :now="now")
 </template>
 
 <script lang="ts">
@@ -63,9 +65,11 @@ import moment from 'moment';
 import { useBucketsStore } from '~/stores/buckets';
 import { useServerStore } from '~/stores/server';
 import { useSettingsStore } from '~/stores/settings';
+import { useTicketsStore } from '~/stores/tickets';
+import { entryName } from '~/util/tickets';
 import { fullDesktopQuery } from '~/queries';
 import { getClient } from '~/util/awclient';
-import { getRunningTimer, STOPWATCH_BUCKET } from '~/util/stopwatch';
+import { getRunningTimers, STOPWATCH_BUCKET } from '~/util/stopwatch';
 import { get_day_period, get_today_with_offset, seconds_to_duration } from '~/util/time';
 import {
   appDisplayName,
@@ -84,7 +88,10 @@ const ROWS = 7;
 
 export default {
   name: 'Today',
-  components: { 'aw-day-ribbon': () => import('~/components/DayRibbon.vue') },
+  components: {
+    'aw-day-ribbon': () => import('~/components/DayRibbon.vue'),
+    'aw-entry-list': () => import('~/components/EntryList.vue'),
+  },
   data() {
     return {
       loading: true,
@@ -111,7 +118,8 @@ export default {
       return moment(this.period.start).format('dddd, LL');
     },
     timers() {
-      return timerSpans(this.timerEvents, this.period, this.now);
+      const { tickets } = useTicketsStore();
+      return timerSpans(this.timerEvents, this.period, this.now, e => entryName(e, tickets));
     },
     active() {
       // Idle detection splits activity at every short pause. Joining gaps under a
@@ -208,10 +216,10 @@ export default {
         }),
         // A timer left running since yesterday is stored with zero length at its
         // start, so the day's own events do not include it.
-        getRunningTimer(client),
+        getRunningTimers(client),
       ]);
-      const missing = running && !events.some(e => e.id === running.id);
-      this.timerEvents = missing ? [...events, running] : events;
+      const missing = running.filter(r => !events.some(e => e.id === r.id));
+      this.timerEvents = [...events, ...missing];
     },
     async loadActivity(buckets, host: string) {
       if (!buckets.available(host).window) return;
@@ -309,6 +317,10 @@ export default {
   display: grid;
   gap: 2.5rem 4rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.today__entries {
+  margin-top: 2.75rem;
 }
 
 .today__heading {

@@ -4,6 +4,7 @@ import { getClient } from '~/util/awclient';
 import { Category, CategorySet, getDefaultClasses, cleanCategory } from '~/util/classes';
 import { SavedQuery } from '~/util/savedQueries';
 import { AlertGoal, cleanAlertGoals } from '~/util/alerts';
+import { Ticket, cleanTickets } from '~/util/tickets';
 import { View, defaultViews } from '~/stores/views';
 import type { PrivacyFilterRule } from '~/util/privacyFilters';
 import { cloneDeep, isEqual } from 'lodash';
@@ -122,6 +123,8 @@ interface State {
   // Alert goals for the Alerts view. Empty by default; `hasStoredAlerts`
   // distinguishes "user saved an empty list" from "never saved".
   alerts: AlertGoal[];
+  // Work items that timers are logged on. Managed by stores/tickets.ts.
+  tickets: Ticket[];
 
   // Whether to show certain WIP features
   devmode: boolean;
@@ -196,6 +199,7 @@ export const useSettingsStore = defineStore('settings', {
     saved_queries: [],
     category_builder_ignored_words: [],
     alerts: [],
+    tickets: [],
 
     // Developer settings
     // NOTE: PRODUCTION might be undefined (in tests, for example)
@@ -287,6 +291,8 @@ export const useSettingsStore = defineStore('settings', {
               : DEFAULT_CONTENT_WIDTH
             : key === 'alerts'
             ? cleanAlertGoals(server_settings[key])
+            : key === 'tickets'
+            ? cleanTickets(server_settings[key])
             : key === 'activityHiddenCategories'
             ? cleanCategoryPaths(server_settings[key])
             : server_settings[key];
@@ -479,6 +485,7 @@ export const useSettingsStore = defineStore('settings', {
       if ('activityHiddenCategories' in intent) {
         intent.activityHiddenCategories = cleanCategoryPaths(intent.activityHiddenCategories);
       }
+      if ('tickets' in intent) intent.tickets = cleanTickets(intent.tickets);
       if ('alerts' in intent) intent.alerts = cleanAlertGoals(intent.alerts);
       const optimistic = pendingValues.get(this) || {};
       pendingValues.set(this, optimistic);

@@ -60,7 +60,7 @@ describe('Today', () => {
 
   async function mountToday() {
     wrapper = shallowMount(Today, {
-      stubs: ['icon', 'router-link', 'b-button', 'aw-day-ribbon'],
+      stubs: ['icon', 'router-link', 'b-button', 'aw-day-ribbon', 'aw-entry-list'],
     });
     await flushPromises();
     return wrapper;

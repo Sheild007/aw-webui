@@ -5,6 +5,9 @@ mixin navMain
   b-nav-item(to="/home")
     icon(name="sun")
     span {{ $t('nav.today') }}
+  b-nav-item(to="/tickets")
+    icon(name="tasks")
+    span {{ $t('nav.tickets') }}
 
   b-nav-item(to="/timeline")
     icon(name="stream")
@@ -25,9 +28,6 @@ mixin navMain
     icon(name="layer-group")
     span {{ $t('activity.allDevices') }}
 
-  b-nav-item(to="/stopwatch")
-    icon(name="stopwatch")
-    span {{ $t('nav.stopwatch') }}
   b-nav-item(to="/work-report")
     icon(name="briefcase")
     span {{ $t('nav.workReport') }}
@@ -52,6 +52,9 @@ mixin navMore(id)
     b-nav-item(to="/category-builder" data-testid="nav-category-builder")
       icon(name="tags")
       span {{ $t('nav.categoryBuilder') }}
+    b-nav-item(to="/stopwatch")
+      icon(name="stopwatch")
+      span {{ $t('nav.stopwatch') }}
     b-nav-item(to="/billing")
       icon(name="dollar-sign")
       span {{ $t('ui.header.billableHours') }}
@@ -170,6 +173,7 @@ import 'vue-awesome/icons/chart-line';
 import 'vue-awesome/icons/chart-pie';
 import 'vue-awesome/icons/flag-checkered';
 import 'vue-awesome/icons/stopwatch';
+import 'vue-awesome/icons/tasks';
 import 'vue-awesome/icons/robot';
 import 'vue-awesome/icons/cog';
 import 'vue-awesome/icons/tools';
@@ -196,6 +200,7 @@ const MORE_PATHS = [
   '/search',
   '/category-builder',
   '/billing',
+  '/stopwatch',
   '/buckets',
   '/query',
   '/analysis',
