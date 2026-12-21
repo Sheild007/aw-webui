@@ -332,10 +332,11 @@ export function canonicalEvents(
       : '',
     params.bid_stopwatch
       ? `stopwatch_events = query_bucket("${params.bid_stopwatch}");` +
-        // With hidden categories, the union moves below: a stopwatch session
-        // is usually Uncategorized, and union_no_overlap would cut the
-        // window time under it out before the hide step could keep it.
-        (stopwatch_hide_str ? '' : 'events = union_no_overlap(stopwatch_events, events);')
+        // Recorded activity comes first: a timer says what the work was for, not
+        // which apps were used, so it only fills time that has no activity.
+        // With hidden categories, the union moves below, so that a session
+        // is hidden by its own category.
+        (stopwatch_hide_str ? '' : 'events = union_no_overlap(events, stopwatch_events);')
       : 'stopwatch_events = [];',
     // Categorize
     params.categories ? `events = categorize(events, ${categories_str});` : '',
@@ -371,7 +372,7 @@ export function canonicalEvents(
           ? `stopwatch_shown = categorize(stopwatch_events, ${categories_str});`
           : 'stopwatch_shown = stopwatch_events;') +
         `stopwatch_shown = exclude_keyvals(stopwatch_shown, "$category", ${stopwatch_hide_str});` +
-        'events = union_no_overlap(stopwatch_shown, events);' +
+        'events = union_no_overlap(events, stopwatch_shown);' +
         'stopwatch_events = filter_period_intersect(stopwatch_events, stopwatch_shown);'
       : '',
     // Filter out selected categories. Only emit when the list is non-empty: an
