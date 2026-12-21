@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 
+const Today = () => import('./views/Today.vue');
 const Home = () => import('./views/Home.vue');
 
 // Activity views for desktop
@@ -36,7 +37,7 @@ const router = new VueRouter({
         return localStorage.landingpage || '/home';
       },
     },
-    { path: '/home', component: Home },
+    { path: '/home', component: Today },
     { path: '/about', component: Home },
     {
       path: '/activity/:host/:periodLength?/:date?',

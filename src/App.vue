@@ -11,7 +11,8 @@ div#wrapper(v-if="loaded")
   notice-host
     new-release-notification(v-if="isNewReleaseCheckEnabled")
 
-  aw-footer
+  //- Community links and version details; every other page belongs to the user's own data.
+  aw-footer(v-if="$route.path === '/about'")
 
 //- Cancelling the API key prompt leaves the settings request unauthorized, so
 //- the app cannot load. Say so and offer the prompt again instead of a blank page.
