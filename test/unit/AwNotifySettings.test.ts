@@ -297,4 +297,40 @@ describe('AwNotifySettings', () => {
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(true);
     wrapper.destroy();
   });
+
+  test('saves reminders only once used, and keeps unknown keys', async () => {
+    mockGet.mockResolvedValue({ data: { enabled: true, alerts: [], http_port: 5667 } });
+    const wrapper: any = shallowMount(AwNotifySettings, { mocks: { $t: key => key } });
+    await flushPromises();
+    await wrapper.vm.save();
+    expect(mockPost.mock.calls[0][1]).toEqual({ enabled: true, alerts: [], http_port: 5667 });
+
+    wrapper.vm.nudges.drift_reminders = true;
+    wrapper.vm.driftCategories = [['Media', 'Video'], ['Chat']];
+    await wrapper.vm.save();
+    expect(mockPost.mock.calls[1][1]).toEqual({
+      enabled: true,
+      alerts: [],
+      http_port: 5667,
+      timer_reminders: false,
+      drift_reminders: true,
+      drift_categories: ['Media > Video', 'Chat'],
+      work_start: '09:00',
+      work_end: '18:00',
+    });
+
+    // Turning them off again must reach aw-notify.
+    wrapper.vm.nudges.drift_reminders = false;
+    await wrapper.vm.save();
+    expect(mockPost.mock.calls[2][1].drift_reminders).toBe(false);
+  });
+
+  test('shows saved reminders', async () => {
+    const saved = { timer_reminders: true, drift_categories: ['Chat'], work_start: '10:00' };
+    mockGet.mockResolvedValue({ data: { enabled: true, ...saved } });
+    const wrapper: any = shallowMount(AwNotifySettings, { mocks: { $t: key => key } });
+    await flushPromises();
+    expect(wrapper.vm.nudges).toMatchObject({ ...saved, work_end: '18:00' });
+    expect(wrapper.vm.driftCategories).toEqual([['Chat']]);
+  });
 });

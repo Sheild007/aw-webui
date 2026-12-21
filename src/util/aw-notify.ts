@@ -15,6 +15,13 @@ export interface AwNotifyConfig {
   server_monitoring?: boolean;
   productivity_score?: boolean;
   http_port?: number;
+  timer_reminders?: boolean;
+  drift_reminders?: boolean;
+  // Category paths joined by ' > ', each including its subcategories
+  drift_categories?: string[];
+  // Local time as HH:MM
+  work_start?: string;
+  work_end?: string;
 }
 
 interface LegacyAwNotifyAlert {
@@ -83,6 +90,12 @@ export function parseAwNotifyConfig(value: unknown): AwNotifyConfig | null {
       hasOptionalBoolean(config, 'new_day_greetings') &&
       hasOptionalBoolean(config, 'server_monitoring') &&
       hasOptionalBoolean(config, 'productivity_score') &&
+      hasOptionalBoolean(config, 'timer_reminders') &&
+      hasOptionalBoolean(config, 'drift_reminders') &&
+      (config.drift_categories === undefined ||
+        (Array.isArray(config.drift_categories) &&
+          config.drift_categories.every(c => typeof c === 'string'))) &&
+      [config.work_start, config.work_end].every(t => t === undefined || typeof t === 'string') &&
       (config.http_port === undefined ||
         (Number.isInteger(config.http_port) &&
           (config.http_port as number) >= 0 &&

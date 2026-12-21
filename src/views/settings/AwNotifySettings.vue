@@ -30,6 +30,28 @@ div
         small.text-muted.ml-2 {{ $t('extraViews.notifications.enabledHelp') }}
 
     template(v-if="enabled")
+      section.mb-4
+        h6 {{ $t('nudges.title') }}
+        b-form-checkbox(v-model="nudges.timer_reminders" switch data-testid="timer-reminders")
+          | {{ $t('nudges.timer') }}
+          small.text-muted.d-block {{ $t('nudges.timerHelp') }}
+        div.nudge-options(v-if="nudges.timer_reminders")
+          label
+            span {{ $t('nudges.workStart') }}
+            input.form-control.form-control-sm(type="time" v-model="nudges.work_start" required)
+          label
+            span {{ $t('nudges.workEnd') }}
+            input.form-control.form-control-sm(type="time" v-model="nudges.work_end" required)
+          small.text-muted {{ $t('nudges.daysHelp') }} #[router-link(to="/settings/general") {{ $t('settings.groups.general') }}]
+        b-form-checkbox.mt-2(v-model="nudges.drift_reminders" switch data-testid="drift-reminders")
+          | {{ $t('nudges.drift') }}
+          small.text-muted.d-block {{ $t('nudges.driftHelp') }}
+        div.nudge-options(v-if="nudges.drift_reminders")
+          div.flex-fill
+            span {{ $t('nudges.categories') }}
+            select-categories(v-model="driftCategories")
+        small.text-muted {{ $t('nudges.restart') }}
+
       p.text-muted.small.mb-3
         | {{ $t('settings.notifications.alertsHelp') }}
 
@@ -77,6 +99,7 @@ div
 import 'vue-awesome/icons/plus';
 import 'vue-awesome/icons/trash';
 
+import SelectCategories from '~/components/SelectCategories.vue';
 import { getClient } from '~/util/awclient';
 import {
   AwNotifyAlert,
@@ -86,6 +109,16 @@ import {
 } from '~/util/aw-notify';
 
 const SETTINGS_KEY = 'aw-notify';
+const SEPARATOR = ' > ';
+
+// Mirrors NotificationConfig::default() in aw-notify, like defaultAlerts below.
+const DEFAULT_NUDGES = {
+  timer_reminders: false,
+  drift_reminders: false,
+  drift_categories: ['Media > Games', 'Media > Video', 'Media > Social Media'],
+  work_start: '09:00',
+  work_end: '18:00',
+};
 
 interface AlertRow {
   label: string;
@@ -118,10 +151,12 @@ function rowToDto(row: AlertRow): AwNotifyAlert {
 
 export default {
   name: 'AwNotifySettings',
+  components: { 'select-categories': SelectCategories },
   data() {
     return {
       enabled: false,
       alerts: [] as AlertRow[],
+      nudges: { ...DEFAULT_NUDGES },
       config: {} as AwNotifyConfig,
       loading: false,
       // Set when the saved config could not be read: the form then holds empty
@@ -135,6 +170,16 @@ export default {
         { text: this.$t('settings.notifications.goalReached'), value: true },
       ],
     };
+  },
+  computed: {
+    driftCategories: {
+      get(): string[][] {
+        return this.nudges.drift_categories.map(c => c.split(SEPARATOR));
+      },
+      set(paths: string[][]) {
+        this.nudges.drift_categories = paths.map(p => p.join(SEPARATOR));
+      },
+    },
   },
   async mounted() {
     await this.load();
@@ -159,6 +204,7 @@ export default {
         }
         this.config = config;
         this.enabled = config.enabled ?? false;
+        this.nudges = this.nudgesFrom(config);
         this.alerts = config.alerts?.map(dtoToRow) ?? this.defaultAlerts();
       } catch (e: any) {
         if (e?.response?.status === 404) {
@@ -173,8 +219,13 @@ export default {
     },
     useDefaults() {
       this.config = {};
+      this.nudges = this.nudgesFrom({});
       this.enabled = false;
       this.alerts = this.defaultAlerts();
+    },
+    nudgesFrom(config: AwNotifyConfig) {
+      const keys = Object.keys(DEFAULT_NUDGES);
+      return Object.fromEntries(keys.map(key => [key, config[key] ?? DEFAULT_NUDGES[key]]));
     },
     async save() {
       if (this.loadFailed) {
@@ -194,6 +245,11 @@ export default {
           return;
         }
         payload.alerts = this.alerts.map(rowToDto);
+        // Leave the settings of people who never used the reminders as they were.
+        const { timer_reminders, drift_reminders } = this.nudges;
+        if (timer_reminders || drift_reminders || 'timer_reminders' in this.config) {
+          Object.assign(payload, this.nudges);
+        }
       }
       this.saving = true;
       try {
@@ -252,3 +308,23 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+.nudge-options {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  gap: 0.5rem 1rem;
+  // Lines up with the label of the switch above
+  padding: 0.5rem 0 0.75rem 2.25rem;
+
+  label {
+    margin: 0;
+  }
+
+  small {
+    flex-basis: 100%;
+  }
+}
+</style>

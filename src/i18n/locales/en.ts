@@ -70,6 +70,20 @@ export default {
     confirmDelete: 'Delete ticket? Its logged time is kept.',
     failed: 'The change could not be saved. Check that ActivityWatch is running, then try again.',
   },
+  nudges: {
+    title: 'Reminders while you work',
+    timer: 'Remind me to start a timer',
+    timerHelp:
+      'After 10 active minutes in work hours without a running timer, at most every 30 minutes.',
+    workStart: 'Work starts',
+    workEnd: 'Work ends',
+    daysHelp: 'On your working days. Change them under',
+    drift: 'Tell me when I drift off',
+    driftHelp:
+      'After 5 minutes in a distracting category while a timer runs, at most every 10 minutes.',
+    categories: 'Distracting categories',
+    restart: 'aw-notify reads these settings when it starts.',
+  },
   goal: {
     goal: 'Goal',
     daily: 'Daily goal',
