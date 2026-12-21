@@ -887,6 +887,8 @@ export default {
       title: 'Timer',
       placeholder: 'What are you working on?',
       stop: 'Stop timer',
+      switch: 'Switch to another task',
+      switchTo: 'Switch to…',
       failed: 'The timer could not be saved. Check that ActivityWatch is running, then try again.',
     },
     stopwatchEntry: {

@@ -111,6 +111,8 @@ const ENGLISH_FALLBACK_KEYS = new Set([
   'ui.runningTimer.title',
   'ui.runningTimer.placeholder',
   'ui.runningTimer.stop',
+  'ui.runningTimer.switch',
+  'ui.runningTimer.switchTo',
   'ui.runningTimer.failed',
   'settings.language.machineTranslatedNote',
   'settings.language.contributeTranslation',
